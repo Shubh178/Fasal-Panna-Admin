@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Fasal Panna • Admin Control Tower</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    .safe-bottom { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen font-sans">
+
+  <!-- Floating Status Toast -->
+  <div id="toast" class="hidden fixed top-4 left-4 right-4 z-50 rounded-xl px-4 py-3 text-sm font-medium shadow-lg transition-all"></div>
+
+  <!-- LOGIN GATE -->
+  <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="h-10 w-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold text-lg">FP</div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">Fasal Panna Admin</h1>
+          <p class="text-xs text-slate-500">Control Tower • admin.fasalpanna.in</p>
+        </div>
+      </div>
+
+      <div id="config-warning" class="hidden mb-4 rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900">
+        Open <strong>index.html</strong> and paste your <code>SUPABASE_URL</code> and <code>SUPABASE_PUBLISHABLE_KEY</code> inside the script configuration at the bottom.
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Admin Email</label>
+          <input id="login-email" type="email" required placeholder="admin@fasalpanna.in"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none" />
+        </div>
+        <button type="submit" id="login-btn"
+          class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 text-sm transition">
+          Sign In to Control Tower
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN ADMIN APP -->
+  <main id="app-screen" class="hidden safe-bottom">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-emerald-800 text-white px-4 py-3 shadow-sm flex items-center justify-between">
+      <div>
+        <h1 class="text-base font-bold leading-tight">Fasal Panna Control</h1>
+        <p id="admin-badge" class="text-[11px] text-emerald-100">Verifying role...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="refresh-btn" class="rounded-lg bg-emerald-700 px-2.5 py-1.5 text-xs font-medium hover:bg-emerald-600">Sync</button>
+        <button id="logout-btn" class="rounded-lg bg-emerald-950/60 px-2.5 py-1.5 text-xs font-medium hover:bg-emerald-950">Logout</button>
+      </div>
+    </header>
+
+    <div class="max-w-2xl mx-auto p-4 space-y-5">
+
+      <!-- TAB 1: INSIGHTS & EXPORT -->
+      <section id="tab-insights" class="tab-panel space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500">Published 60w News</p>
+            <p id="kpi-news" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500">Needs Moderation</p>
+            <p id="kpi-mod" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500">Active Campaigns</p>
+            <p id="kpi-campaigns" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500">Agri Demand Logs</p>
+            <p id="kpi-logs" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">District × Crop Demand Heatmap</h2>
+              <p class="text-xs text-slate-500">Latest 200 farmer tool & pest lookups</p>
+            </div>
+            <button id="export-csv-btn"
+              class="rounded-xl bg-slate-900 text-white px-3 py-1.5 text-xs font-semibold hover:bg-slate-800">
+              Export CSV
+            </button>
+          </div>
+          <div id="demand-table-wrap" class="overflow-x-auto text-xs">
+            <p class="text-slate-400 py-3">No demand events logged yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 60-WORD NEWS PUBLISHER -->
+      <section id="tab-news" class="tab-panel hidden space-y-4">
+        <form id="news-form" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-slate-900">Publish 60-Word Bilingual Card</h2>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Hindi Headline *</label>
+            <input id="news-title-hi" required placeholder="सरसों मंडी भाव में तेज़ी..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label class="font-semibold text-slate-600">Hindi 60-Word Summary *</label>
+              <span id="count-hi" class="font-semibold text-emerald-700">0 / 60 words</span>
+            </div>
+            <textarea id="news-summary-hi" rows="3" required placeholder="मुख्य कृषि समाचार यहाँ 60 शब्दों में लिखें..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">English Headline (Optional)</label>
+            <input id="news-title-en" placeholder="Mustard Mandi Prices Rise..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label class="font-semibold text-slate-600">English 60-Word Summary (Optional)</label>
+              <span id="count-en" class="font-semibold text-emerald-700">0 / 60 words</span>
+            </div>
+            <textarea id="news-summary-en" rows="3" placeholder="Concise 60-word English summary..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+              <select id="news-category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="agri_news">Agri News</option>
+                <option value="mandi">Mandi Rates</option>
+                <option value="agribusiness">Agri-Business</option>
+                <option value="weather">Weather Window</option>
+                <option value="scheme">Govt Scheme</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+              <select id="news-status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="published">Published Live</option>
+                <option value="draft">Save as Draft</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Target Districts (comma-separated)</label>
+            <input id="news-districts" value="All Rajasthan" placeholder="Dausa, Jaipur, Bharatpur"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Image URL (Optional)</label>
+            <input id="news-image" type="url" placeholder="https://..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+
+          <button type="submit" class="w-full rounded-xl bg-emerald-700 text-white font-semibold py-2.5 text-sm">
+            Save News Card
+          </button>
+        </form>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Recent News Cards</h3>
+          <div id="news-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: VAD SAMBAD MODERATION -->
+      <section id="tab-mod" class="tab-panel hidden space-y-3">
+        <div class="flex items-center justify-between bg-white rounded-2xl p-3 border border-slate-200">
+          <span class="text-xs font-bold text-slate-700">Vad Sambad Queue</span>
+          <div class="flex gap-1.5">
+            <button id="filter-flagged" class="rounded-lg bg-amber-100 text-amber-900 px-2.5 py-1 text-xs font-semibold">Flagged / Pending</button>
+            <button id="filter-all-posts" class="rounded-lg bg-slate-100 text-slate-600 px-2.5 py-1 text-xs font-semibold">All Recent</button>
+          </div>
+        </div>
+        <div id="mod-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 4: CAMPAIGNS & KILL-SWITCHES -->
+      <section id="tab-control" class="tab-panel hidden space-y-4">
+        <!-- Remote App Switches -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-slate-900">Remote App Switches (app_config)</h2>
+          <div id="config-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Sponsor Campaign Composer -->
+        <form id="campaign-form" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-slate-900">Launch Sponsor / Advisory Campaign</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Sponsor / Brand *</label>
+              <input id="camp-sponsor" required placeholder="Brand / Dealer Name"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Placement Slot</label>
+              <select id="camp-slot" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="news_every_5th">Every 5th News Card</option>
+                <option value="spray_calc_card">Spray Calculator Card</option>
+                <option value="vad_sambad_pinned">Vad Sambad Pinned</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Hindi Offer / Advisory Headline *</label>
+            <input id="camp-title-hi" required placeholder="सरसों माहू नियंत्रण के लिए प्रमाणित समाधान..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Target Districts</label>
+              <input id="camp-districts" value="All Rajasthan"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Target Crops</label>
+              <input id="camp-crops" value="All Crops" placeholder="Mustard, Tomato"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp / Action URL *</label>
+            <input id="camp-url" type="url" required placeholder="https://wa.me/91XXXXXXXXXX"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-slate-900 text-white font-semibold py-2.5 text-sm">
+            Activate Campaign
+          </button>
+        </form>
+
+        <div id="campaign-list" class="space-y-2"></div>
+      </section>
+
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 grid grid-cols-4 text-xs font-semibold">
+      <button data-tab="tab-insights" class="nav-btn py-3 text-emerald-700 border-t-2 border-emerald-700">Insights</button>
+      <button data-tab="tab-news" class="nav-btn py-3 text-slate-500 border-t-2 border-transparent">60w News</button>
+      <button data-tab="tab-mod" class="nav-btn py-3 text-slate-500 border-t-2 border-transparent">Moderation</button>
+      <button data-tab="tab-control" class="nav-btn py-3 text-slate-500 border-t-2 border-transparent">Control</button>
+    </nav>
+  </main>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    // ========================================================================
+    // PASTE YOUR TWO SUPABASE PUBLIC VALUES HERE
+    // ========================================================================
+    const SUPABASE_URL = "https://vtsbvpebwbacgrrybewz.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_m3xss_BNMrxvNK8DhVpQsQ_nRCjCgtI";
+
+    const isConfigured = !SUPABASE_URL.includes("PASTE_") && !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
+    if (!isConfigured) {
+      document.getElementById("config-warning").classList.remove("hidden");
+    }
+
+    const supabase = isConfigured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+    let currentAdmin = null;
+    let cachedLogs = [];
+    let modFilter = "flagged";
+
+    const esc = (str = "") =>
+      String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `fixed top-4 left-4 right-4 z-50 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${
+        isError ? "bg-red-600 text-white" : "bg-emerald-800 text-white"
+      }`;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function countWords(text) {
+      const trimmed = text.trim();
+      return trimmed ? trimmed.split(/\s+/).length : 0;
+    }
+
+    function bindWordCounter(inputId, badgeId) {
+      const input = document.getElementById(inputId);
+      const badge = document.getElementById(badgeId);
+      input.addEventListener("input", () => {
+        const words = countWords(input.value);
+        badge.textContent = `${words} / 60 words`;
+        badge.className = words > 60 ? "font-bold text-amber-600" : "font-semibold text-emerald-700";
+      });
+    }
+    bindWordCounter("news-summary-hi", "count-hi");
+    bindWordCounter("news-summary-en", "count-en");
+
+    // Tab Navigation
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.className = "nav-btn py-3 text-slate-500 border-t-2 border-transparent";
+        });
+        btn.className = "nav-btn py-3 text-emerald-700 border-t-2 border-emerald-700";
+      });
+    });
+
+    // Verify Admin Role
+    async function verifyAndBoot(user) {
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("role, full_name, email")
+        .eq("id", user.id)
+        .single();
+
+      if (error || !profile || !["super_admin", "moderator"].includes(profile.role)) {
+        await supabase.auth.signOut();
+        showToast("Access denied: super_admin or moderator role required.", true);
+        return;
+      }
+
+      currentAdmin = { ...user, ...profile };
+      document.getElementById("admin-badge").textContent = `${profile.full_name || profile.email} • ${profile.role}`;
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      await refreshAll();
+    }
+
+    // Login Handler
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) return showToast("Paste your Supabase URL and Key in index.html first.", true);
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return showToast(error.message, true);
+      await verifyAndBoot(data.user);
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (supabase) await supabase.auth.signOut();
+      location.reload();
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", () => refreshAll(true));
+
+    async function refreshAll(notify = false) {
+      await Promise.all([loadInsights(), loadNews(), loadModeration(), loadControl()]);
+      if (notify) showToast("Dashboard synced with live database.");
+    }
+
+    // 1. INSIGHTS & CSV EXPORT
+    async function loadInsights() {
+      const [{ count: newsCount }, { count: modCount }, { count: campCount }, { data: logs, count: logsCount }] =
+        await Promise.all([
+          supabase.from("news_cards").select("*", { count: "exact", head: true }).eq("status", "published"),
+          supabase.from("vad_sambad_posts").select("*", { count: "exact", head: true }).or("moderation_status.eq.pending,reports_count.gt.0"),
+          supabase.from("campaigns").select("*", { count: "exact", head: true }).eq("is_active", true),
+          supabase.from("agri_intent_logs").select("*", { count: "exact" }).order("created_at", { ascending: false }).limit(200)
+        ]);
+
+      document.getElementById("kpi-news").textContent = newsCount ?? 0;
+      document.getElementById("kpi-mod").textContent = modCount ?? 0;
+      document.getElementById("kpi-campaigns").textContent = campCount ?? 0;
+      document.getElementById("kpi-logs").textContent = logsCount ?? 0;
+
+      cachedLogs = logs || [];
+      const wrap = document.getElementById("demand-table-wrap");
+      if (!cachedLogs.length) {
+        wrap.innerHTML = `<p class="text-slate-400 py-2">No farmer lookups logged yet.</p>`;
+        return;
+      }
+
+      const counts = {};
+      cachedLogs.forEach((r) => {
+        const key = `${r.district || "Unknown"}|${r.crop_name || "General"}|${r.event_type}`;
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+      wrap.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-1.5">District</th><th class="py-1.5">Crop</th><th class="py-1.5">Action</th><th class="py-1.5 text-right">Hits</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(([k, total]) => {
+              const [dist, crop, ev] = k.split("|");
+              return `<tr class="border-b border-slate-100">
+                <td class="py-1.5 font-medium">${esc(dist)}</td>
+                <td class="py-1.5">${esc(crop)}</td>
+                <td class="py-1.5 text-slate-500">${esc(ev)}</td>
+                <td class="py-1.5 text-right font-bold text-emerald-700">${total}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    document.getElementById("export-csv-btn").addEventListener("click", () => {
+      if (!cachedLogs.length) return showToast("No demand logs available to export yet.", true);
+      const headers = ["created_at", "event_type", "district", "crop_name", "pest_or_molecule", "dealer_code"];
+      const csvRows = [
+        headers.join(","),
+        ...cachedLogs.map((row) =>
+          headers.map((h) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(",")
+        )
+      ];
+      const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fasalpanna-insights-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // 2. 60-WORD NEWS PUBLISHER
+    document.getElementById("news-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const districts = document.getElementById("news-districts").value
+        .split(",").map((d) => d.trim()).filter(Boolean);
+
+      const payload = {
+        title_hi: document.getElementById("news-title-hi").value.trim(),
+        summary_hi: document.getElementById("news-summary-hi").value.trim(),
+        title_en: document.getElementById("news-title-en").value.trim(),
+        summary_en: document.getElementById("news-summary-en").value.trim(),
+        category: document.getElementById("news-category").value,
+        status: document.getElementById("news-status").value,
+        target_districts: districts.length ? districts : ["All Rajasthan"],
+        image_url: document.getElementById("news-image").value.trim(),
+        author_id: currentAdmin.id
+      };
+
+      const { error } = await supabase.from("news_cards").insert(payload);
+      if (error) return showToast(error.message, true);
+
+      e.target.reset();
+      document.getElementById("news-districts").value = "All Rajasthan";
+      document.getElementById("count-hi").textContent = "0 / 60 words";
+      document.getElementById("count-en").textContent = "0 / 60 words";
+      showToast("News card saved.");
+      await Promise.all([loadNews(), loadInsights()]);
+    });
+
+    async function loadNews() {
+      const { data } = await supabase.from("news_cards").select("*").order("created_at", { ascending: false }).limit(15);
+      const list = document.getElementById("news-list");
+      if (!data?.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 px-1">No news cards published yet.</p>`;
+        return;
+      }
+      list.innerHTML = data.map((n) => `
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="text-sm font-bold text-slate-900">${esc(n.title_hi)}</h4>
+            <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${
+              n.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"
+            }">${esc(n.status)}</span>
+          </div>
+          <p class="text-xs text-slate-600 line-clamp-2">${esc(n.summary_hi)}</p>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+            <span>${esc(n.category)} • Views: ${n.views_count} • Shares: ${n.shares_count}</span>
+            <div class="flex gap-2">
+              <button data-toggle-news="${n.id}" data-next="${n.status === "published" ? "archived" : "published"}"
+                class="text-emerald-700 font-semibold">${n.status === "published" ? "Archive" : "Publish"}</button>
+              <button data-del-news="${n.id}" class="text-red-600 font-semibold">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-toggle-news]").forEach((b) =>
+        b.addEventListener("click", async () => {
+          await supabase.from("news_cards").update({ status: b.dataset.next }).eq("id", b.dataset.toggleNews);
+          await Promise.all([loadNews(), loadInsights()]);
+        })
+      );
+      list.querySelectorAll("[data-del-news]").forEach((b) =>
+        b.addEventListener("click", async () => {
+          await supabase.from("news_cards").delete().eq("id", b.dataset.delNews);
+          await Promise.all([loadNews(), loadInsights()]);
+        })
+      );
+    }
+
+    // 3. VAD SAMBAD MODERATION
+    document.getElementById("filter-flagged").addEventListener("click", () => {
+      modFilter = "flagged";
+      loadModeration();
+    });
+    document.getElementById("filter-all-posts").addEventListener("click", () => {
+      modFilter = "all";
+      loadModeration();
+    });
+
+    async function loadModeration() {
+      let query = supabase.from("vad_sambad_posts").select("*").order("created_at", { ascending: false }).limit(25);
+      if (modFilter === "flagged") {
+        query = query.or("moderation_status.eq.pending,reports_count.gt.0");
+      }
+      const { data } = await query;
+      const list = document.getElementById("mod-list");
+
+      if (!data?.length) {
+        list.innerHTML = `<div class="bg-white rounded-xl p-4 border border-slate-200 text-xs text-slate-500">Queue is clear.</div>`;
+        return;
+      }
+
+      list.innerHTML = data.map((p) => `
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-800">${esc(p.author_name)} <span class="text-slate-400 font-normal">(${esc(p.author_role)} • ${esc(p.district)})</span></span>
+            <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${
+              p.reports_count > 0 ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-700"
+            }">Reports: ${p.reports_count} • ${esc(p.moderation_status)}</span>
+          </div>
+          <p class="text-xs text-slate-700">${esc(p.content_text)}</p>
+          ${p.media_url ? `<a href="${esc(p.media_url)}" target="_blank" rel="noopener" class="block text-xs text-emerald-700 underline">Open attached media</a>` : ""}
+          <div class="flex gap-2 pt-1">
+            <button data-mod-id="${p.id}" data-mod-act="approved"
+              class="flex-1 rounded-lg bg-emerald-50 text-emerald-800 py-1.5 text-xs font-semibold border border-emerald-200">Approve</button>
+            <button data-mod-id="${p.id}" data-mod-act="hidden"
+              class="flex-1 rounded-lg bg-red-50 text-red-700 py-1.5 text-xs font-semibold border border-red-200">Hide Post</button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-mod-id]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const updateData = { moderation_status: btn.dataset.modAct };
+          if (btn.dataset.modAct === "approved") updateData.reports_count = 0;
+          const { error } = await supabase.from("vad_sambad_posts").update(updateData).eq("id", btn.dataset.modId);
+          if (error) return showToast(error.message, true);
+          showToast(`Post marked ${btn.dataset.modAct}.`);
+          await Promise.all([loadModeration(), loadInsights()]);
+        })
+      );
+    }
+
+    // 4. REMOTE SWITCHES & CAMPAIGNS
+    async function loadControl() {
+      const [{ data: configs }, { data: camps }] = await Promise.all([
+        supabase.from("app_config").select("*").order("key"),
+        supabase.from("campaigns").select("*").order("created_at", { ascending: false })
+      ]);
+
+      const cfgList = document.getElementById("config-list");
+      cfgList.innerHTML = (configs || []).map((c) => `
+        <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-100 last:border-0">
+          <div>
+            <p class="text-xs font-bold text-slate-800">${esc(c.key)}</p>
+            <p class="text-[11px] text-slate-500">${esc(c.description)}</p>
+          </div>
+          <button data-cfg-key="${esc(c.key)}" data-cfg-next="${!c.value_bool}"
+            class="rounded-full px-3 py-1 text-xs font-bold ${
+              c.value_bool ? "bg-emerald-700 text-white" : "bg-slate-200 text-slate-700"
+            }">${c.value_bool ? "ON" : "OFF"}</button>
+        </div>
+      `).join("");
+
+      cfgList.querySelectorAll("[data-cfg-key]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const nextVal = btn.dataset.cfgNext === "true";
+          const { error } = await supabase
+            .from("app_config")
+            .update({ value_bool: nextVal, updated_at: new Date().toISOString() })
+            .eq("key", btn.dataset.cfgKey);
+          if (error) return showToast(error.message, true);
+          showToast(`${btn.dataset.cfgKey} set to ${nextVal ? "ON" : "OFF"}`);
+          await loadControl();
+        })
+      );
+
+      const campList = document.getElementById("campaign-list");
+      campList.innerHTML = (camps || []).map((c) => `
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-slate-900">${esc(c.sponsor_name)} • <span class="text-emerald-700">${esc(c.placement_slot)}</span></p>
+            <p class="text-xs text-slate-600">${esc(c.title_hi)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Impressions: ${c.impressions_count} • Clicks: ${c.clicks_count}</p>
+          </div>
+          <button data-camp-id="${c.id}" data-camp-next="${!c.is_active}"
+            class="rounded-lg px-2.5 py-1.5 text-xs font-bold ${
+              c.is_active ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+            }">${c.is_active ? "Active" : "Paused"}</button>
+        </div>
+      `).join("");
+
+      campList.querySelectorAll("[data-camp-id]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const { error } = await supabase
+            .from("campaigns")
+            .update({ is_active: btn.dataset.campNext === "true" })
+            .eq("id", btn.dataset.campId);
+          if (error) return showToast(error.message, true);
+          await Promise.all([loadControl(), loadInsights()]);
+        })
+      );
+    }
+
+    document.getElementById("campaign-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const districts = document.getElementById("camp-districts").value.split(",").map((s) => s.trim()).filter(Boolean);
+      const crops = document.getElementById("camp-crops").value.split(",").map((s) => s.trim()).filter(Boolean);
+
+      const { error } = await supabase.from("campaigns").insert({
+        sponsor_name: document.getElementById("camp-sponsor").value.trim(),
+        placement_slot: document.getElementById("camp-slot").value,
+        title_hi: document.getElementById("camp-title-hi").value.trim(),
+        target_districts: districts.length ? districts : ["All Rajasthan"],
+        target_crops: crops.length ? crops : ["All Crops"],
+        cta_url: document.getElementById("camp-url").value.trim()
+      });
+      if (error) return showToast(error.message, true);
+      e.target.reset();
+      document.getElementById("camp-districts").value = "All Rajasthan";
+      document.getElementById("camp-crops").value = "All Crops";
+      showToast("Campaign launched.");
+      await Promise.all([loadControl(), loadInsights()]);
+    });
+
+    // Auto-restore existing admin session on reload
+    if (supabase) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) await verifyAndBoot(session.user);
+    }
+  </script>
+</body>
+</html>
