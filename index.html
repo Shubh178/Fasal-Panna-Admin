@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b2218">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>Fasal Panna Admin v60.0 — Live Users, Agronomy, Leads &amp; 60w News Desk</title>
+<title>Fasal Panna Admin v61.0 — Live Users, Agronomy, Leads &amp; 60w News Desk</title>
 <style>
   :root{
     --forest:#0b2218;
@@ -246,7 +246,7 @@
   .spn-prev-img{width:100%;height:156px;object-fit:cover;display:block;background:#0b2218}
   .spn-prev-body{padding:12px 14px 14px}
 
-  /* v60.0 Fasal Panna Sentinel — Live Ops & AI Debug Agent Styles */
+  /* v61.0 Fasal Panna Sentinel — Live Ops & AI Debug Agent Styles */
   .agt-hero{
     background:linear-gradient(135deg,#071a12 0%,#0f2f21 55%,#134e3a 100%);
     color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:16px;
@@ -350,7 +350,7 @@
       <option value="60">Last 60 Days</option>
     </select>
     <button class="btn ghost" onclick="loadAdminData()">🔄 Refresh</button>
-    <a class="btn ghost" href="./">← Open App</a>
+    <a class="btn ghost" href="https://fasalpanna.in/" target="_blank" rel="noopener">← Open App</a>
     <button class="btn ghost" onclick="logoutAdmin()">🔒 Lock</button>
   </div>
 </header>
@@ -1492,7 +1492,7 @@
     <div class="agt-hero">
       <div class="agt-hero-top">
         <div>
-          <span style="display:inline-block;background:rgba(16,185,129,.22);border:1px solid rgba(110,231,183,.4);color:#a7f3d0;font-size:.67rem;font-weight:850;padding:2px 9px;border-radius:999px;text-transform:uppercase;margin-bottom:6px">🤖 Autonomous SRE &amp; Real-Time Debug Co-Pilot • v60.0</span>
+          <span style="display:inline-block;background:rgba(16,185,129,.22);border:1px solid rgba(110,231,183,.4);color:#a7f3d0;font-size:.67rem;font-weight:850;padding:2px 9px;border-radius:999px;text-transform:uppercase;margin-bottom:6px">🤖 Autonomous SRE &amp; Real-Time Debug Co-Pilot • v61.0</span>
           <h2 style="font-size:1.22rem;font-weight:900;letter-spacing:-.2px">Fasal Panna Sentinel — Live Operations &amp; Self-Healing Agent</h2>
           <p style="font-size:.79rem;color:#cbd5e1;margin-top:3px" id="agtSubStatus">Continuously auditing fasalpanna.in, Apps Script Multi-Chunk Cache, Supabase Storage/Realtime &amp; Farmer WebViews.</p>
         </div>
@@ -1627,7 +1627,7 @@ async function autoDetectConfiguredEndpoint(){
 
   if(!savedUrl){
     try {
-      const res = await fetch("./fp-core.js?v=60.0", { cache: "no-store" });
+      const res = await fetch("./fp-core.js?v=61.0", { cache: "no-store" });
       if(res.ok){
         const txt = await res.text();
         const m = txt.match(/analyticsEndpoint\s*:\s*["'](https:\/\/script\.google\.com\/[^"']+)["']/);
@@ -4171,7 +4171,7 @@ function renderSponsorsAdminDesk() {
 }
 
 /* =========================================================================
-   FASAL PANNA SENTINEL v60.0 — REAL-TIME AUTONOMOUS OPS & AI DEBUG AGENT
+   FASAL PANNA SENTINEL v61.0 — REAL-TIME AUTONOMOUS OPS & AI DEBUG AGENT
    ========================================================================= */
 const SENTINEL_GEMINI_KEY_LS = "fp_sentinel_gemini_key_v52";
 const COMPLETE_SUPABASE_SQL_V52 = `-- Run once in Supabase -> SQL Editor -> New Query (Storage + Messenger + Social Graph + Ops Sentinel):
@@ -4309,6 +4309,27 @@ create policy "fp_views_select" on public.fp_post_views for select to public usi
 create policy "fp_views_insert" on public.fp_post_views for insert to public with check (length(post_id) between 2 and 64 and length(viewer_key) between 2 and 64);
 create policy "fp_views_update" on public.fp_post_views for update to public using (true) with check (length(post_id) between 2 and 64 and length(viewer_key) between 2 and 64);
 
+
+create table if not exists public.fp_push_subscriptions (
+  endpoint text primary key,
+  p256dh text not null,
+  auth text not null,
+  user_uid text,
+  user_handle text,
+  state text default 'RJ',
+  district text,
+  platform text,
+  updated_at timestamptz default now()
+);
+create index if not exists idx_fp_push_geo on public.fp_push_subscriptions (state, district);
+alter table public.fp_push_subscriptions enable row level security;
+drop policy if exists "fp_push_sub_upsert" on public.fp_push_subscriptions;
+drop policy if exists "fp_push_sub_update" on public.fp_push_subscriptions;
+create policy "fp_push_sub_upsert" on public.fp_push_subscriptions for insert to public
+  with check (endpoint like 'https://%' and length(p256dh) > 10 and length(auth) > 6);
+create policy "fp_push_sub_update" on public.fp_push_subscriptions for update to public
+  using (true) with check (endpoint like 'https://%');
+
 do $$
 begin
   begin alter publication supabase_realtime add table public.fp_direct_messages; exception when duplicate_object then null; end;
@@ -4346,7 +4367,7 @@ function getAdminGasCreds() {
   if (!key) {
     try { key = sessionStorage.getItem(LS_PASS_KEY) || localStorage.getItem(LS_PASS_KEY) || ""; } catch (e) {}
   }
-  return { url: url, key: key };
+  return { url: url, gasUrl: url, key: key };
 }
 
 function getAdminSbCfg() {
@@ -4464,7 +4485,7 @@ function renderLiveClientsRadar() {
       <td><strong>${esc(c.platform || "Web")}</strong><small style="display:block;color:var(--mut)">${esc(c.handleHint || "guest")}</small></td>
       <td>${esc(vMap[c.vertical] || c.vertical || "vad")}</td>
       <td>📍 ${esc(c.district || "India")} • 🌱 ${esc(c.crop || "wheat")}</td>
-      <td><span class="pill apk">${esc(c.version || "v60.0")}</span></td>
+      <td><span class="pill apk">${esc(c.version || "v61.0")}</span></td>
       <td>${errOk ? '<span class="pill apk">🟢 Clean</span>' : `<span class="pill pin" title="${esc(c.lastError || "")}">⚠️ ${c.errorsCount} err</span>`}</td>
     </tr>`;
   }).join("");
@@ -4550,7 +4571,7 @@ async function runFullSentinelAudit(manualTrigger) {
     let deductions = 0;
 
     /* PROBE 1: Production Frontend & SW Asset Sync (Works on both fasalpanna.in/admin.html AND admin.fasalpanna.in!) */
-    let p1Status = "ok", p1Detail = "Frontend shell & Service Worker v60.0 reachable.", p1Ms = 0;
+    let p1Status = "ok", p1Detail = "Frontend shell & Service Worker v61.0 reachable.", p1Ms = 0;
     try {
       const t0 = performance.now();
       let r = await fetch("./sw.js?_t=" + Date.now(), { cache: "no-store" }).catch(() => null);
@@ -4584,7 +4605,7 @@ async function runFullSentinelAudit(manualTrigger) {
           const j = await gRes.json();
           if (j && j.caches) {
             opsSnap = j;
-            const bVer = j.version || "v60.0";
+            const bVer = j.version || "v61.0";
             const feedWarm = j.caches.vsFeedWarm;
             const newsWarm = j.caches.liveNewsWarm;
             if (!feedWarm || gasMs > 4200) {
@@ -4595,7 +4616,7 @@ async function runFullSentinelAudit(manualTrigger) {
             }
           } else {
             p2Status = "warn"; deductions += 12;
-            p2Detail = `Apps Script is on ${j?.version || "older version"} (${gasMs}ms) -> Deploy Code-v60.0-AppsScript.js as New Version.`;
+            p2Detail = `Apps Script is on ${j?.version || "older version"} (${gasMs}ms) -> Deploy Code-v61.0-AppsScript.js as New Version.`;
           }
         } else {
           p2Status = "crit"; deductions += 25;
@@ -4804,7 +4825,7 @@ async function executeSentinelServerHeal(silentAuto) {
       appendSentinelChat("bot", `✅ **Auto-Heal Complete (${res.healedAt}):** ${notes}`);
       runFullSentinelAudit(false);
     } else {
-      appendSentinelChat("bot", `⚠️ Server returned: ${(res && res.error) || "Deploy Code-v60.0-AppsScript.js first to enable ops_auto_heal."}`);
+      appendSentinelChat("bot", `⚠️ Server returned: ${(res && res.error) || "Deploy Code-v61.0-AppsScript.js first to enable ops_auto_heal."}`);
     }
   } catch (e) {
     appendSentinelChat("bot", "⚠️ Auto-heal request timed out.");
@@ -4983,7 +5004,7 @@ function generateDeterministicSentinelReply(prompt) {
   }
 
   if (!warnProbes.length) {
-    return `🟢 **All 8 Stack Probes Healthy (Score: ${ctx.healthScore}%):**\n• ${ctx.liveWebSocketTabsOnline} live client tab(s) on multiplexed WebSocket\n• Apps Script v60.0 caches warm, Supabase tables verified, and 0 open UGC reports.\n• Enable **⏰ 24/7 Cloud Watchdog** above if not already active so background cache warming runs unattended every 30 minutes.`;
+    return `🟢 **All 8 Stack Probes Healthy (Score: ${ctx.healthScore}%):**\n• ${ctx.liveWebSocketTabsOnline} live client tab(s) on multiplexed WebSocket\n• Apps Script v61.0 caches warm, Supabase tables verified, and 0 open UGC reports.\n• Enable **⏰ 24/7 Cloud Watchdog** above if not already active so background cache warming runs unattended every 30 minutes.`;
   }
   return `🔍 **Stack Health: ${ctx.healthScore}% (${warnProbes.length} item(s) need attention):**\n\n` +
     warnProbes.map(p => `• **${p.title} [${p.status.toUpperCase()}]:** ${p.detail}`).join("\n") +
@@ -5015,7 +5036,7 @@ async function submitSentinelChat() {
     if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
     try {
       const snap = JSON.stringify(buildLiveTelemetryContextSummary());
-      const sysPrompt = "You are Fasal Panna Sentinel v60.0, the embedded SRE, Debugging & Agronomy Operations Agent for fasalpanna.in (hosted on GitHub Pages + Netlify Admin + Supabase Storage/Realtime/Postgres + Google Apps Script 12-tab Sheets backend). Be concise, concrete, and actionable. Reference exact numbers, probe statuses, and error messages from this live JSON snapshot:\n" + snap;
+      const sysPrompt = "You are Fasal Panna Sentinel v61.0, the embedded SRE, Debugging & Agronomy Operations Agent for fasalpanna.in (hosted on GitHub Pages + Netlify Admin + Supabase Storage/Realtime/Postgres + Google Apps Script 12-tab Sheets backend). Be concise, concrete, and actionable. Reference exact numbers, probe statuses, and error messages from this live JSON snapshot:\n" + snap;
       const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gemKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -5049,11 +5070,257 @@ function onAdminDashboardSyncedV52(summaryData) {
   syncGeminiModeLabel();
   const log = document.getElementById("agtChatLog");
   if (log && !log.children.length) {
-    appendSentinelChat("bot", "👋 **Namaste Shubham! Sentinel v60.0 is online.** I monitor fasalpanna.in's 8 stack probes, live connected farmer WebSockets, JS/API anomalies, 1GB Supabase media quota, and Google Sheets caches in real time. Tap any chip below or ask a question!");
+    appendSentinelChat("bot", "👋 **Namaste Shubham! Sentinel v61.0 is online.** I monitor fasalpanna.in's 8 stack probes, live connected farmer WebSockets, JS/API anomalies, 1GB Supabase media quota, and Google Sheets caches in real time. Tap any chip below or ask a question!");
   }
   runFullSentinelAudit(false);
   toggleSentinelAutopilotLoop();
 }
+
+/* =====================================================================
+   FASAL PANNA ADMIN v61.0 — 24/7 FOUNDER TELEGRAM MOBILE ALERTS & LIVE
+   USER PHONE PUSH BROADCASTER
+   ===================================================================== */
+(function initAdminV61MobileAlertsDesk() {
+  let adminOsAlertsOn = localStorage.getItem("fp_adm_os_notifs_v61") === "1";
+  let prevSnap = null;
+
+  function mountAdminV61Ui() {
+    const topCtrl = document.getElementById("topControls");
+    if (topCtrl && !document.getElementById("admOsNotifBtn")) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn ghost";
+      b.id = "admOsNotifBtn";
+      const syncLbl = () => {
+        const granted = ("Notification" in window) && Notification.permission === "granted" && adminOsAlertsOn;
+        b.textContent = granted ? "🔔 Phone Alerts: ON" : "🔕 Phone Alerts: OFF";
+        b.style.borderColor = granted ? "rgba(52,211,153,.6)" : "";
+      };
+      syncLbl();
+      b.onclick = async () => {
+        if (!("Notification" in window)) { alert("Browser notifications not supported here."); return; }
+        const p = await Notification.requestPermission();
+        if (p === "granted") {
+          adminOsAlertsOn = !adminOsAlertsOn;
+          localStorage.setItem("fp_adm_os_notifs_v61", adminOsAlertsOn ? "1" : "0");
+          syncLbl();
+          if (adminOsAlertsOn) {
+            new Notification("🌾 Fasal Panna Admin Alerts ON", {
+              body: "New leads, @users, posts & safety reports will notify this device live.",
+              icon: "https://fasalpanna.in/icon-192.png"
+            });
+          }
+        }
+      };
+      topCtrl.insertBefore(b, topCtrl.firstChild);
+    }
+
+    const alertsPane = document.getElementById("pane-alerts");
+    if (alertsPane && !document.getElementById("admFounderTgPanel")) {
+      const card = document.createElement("div");
+      card.className = "panel";
+      card.id = "admFounderTgPanel";
+      card.style.marginBottom = "16px";
+      card.innerHTML = `
+        <div class="panel-hdr">
+          <div>
+            <h3>📲 24/7 Founder Mobile Alerts (Telegram Push) &amp; Live User Phone Broadcast</h3>
+            <small style="color:var(--mut)">Get instant lock-screen alerts on your phone (even when laptop is closed): 1) Message <b>@BotFather</b> → <code>/newbot</code>, 2) Paste Bot Token &amp; send "Hi" to your bot, 3) Click <b>Auto-Detect Chat ID</b>.</small>
+          </div>
+          <button type="button" class="btn pri" onclick="pushCurrentRegionalAlertToLivePhones()">📡 Push Alert Below to Connected User Phones</button>
+        </div>
+        <div class="form-2col" style="margin-bottom:10px">
+          <div class="f-grp" style="margin:0">
+            <label>Telegram Bot Token (Stored in Server ScriptProperties Vault) <span id="tgMaskedStat" style="color:#059669"></span></label>
+            <input type="password" class="f-inp" id="tgBotTokenInp" placeholder="123456789:ABCdefGHIjklMNOpqr...">
+          </div>
+          <div class="f-grp" style="margin:0">
+            <label>Your Telegram Chat ID <span id="pushSubsCountBadge" style="color:#2563eb;font-weight:800"></span></label>
+            <div style="display:flex;gap:6px">
+              <input type="text" class="f-inp" id="tgChatIdInp" placeholder="e.g. 987654321">
+              <button type="button" class="btn" onclick="autoDetectFounderTgChatId()">🔍 Auto-Detect</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:.78rem;font-weight:700">
+          <label><input type="checkbox" id="tgChkEnabled" checked> Master ON</label>
+          <label><input type="checkbox" id="tgChkSignup" checked> 👤 New @Users</label>
+          <label><input type="checkbox" id="tgChkLead" checked> 📋 New Leads</label>
+          <label><input type="checkbox" id="tgChkPost" checked> 📝 New Posts &amp; Reels</label>
+          <label><input type="checkbox" id="tgChkSafety" checked> 🛡️ Safety Reports</label>
+          <label><input type="checkbox" id="tgChkSponsor" checked> 💼 Sponsor Clicks</label>
+        </div>
+        <div class="f-grp" style="margin-bottom:10px">
+          <label>Optional Web Push VAPID Public Key (Enables Closed-Browser Push Subscriptions in <code>fp_push_subscriptions</code> &amp; <code>PushSubs</code>)</label>
+          <input type="text" class="f-inp" id="vapidPubKeyInp" placeholder="Paste Base64URL VAPID Public Key when ready for closed-app Web Push...">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn pri" onclick="saveFounderTgSettings()">💾 Save Mobile Alert Settings</button>
+          <button type="button" class="btn" onclick="sendFounderTgTestAlert()">📲 Send Test Alert to My Phone</button>
+          <span id="tgSaveMsg" style="font-size:.77rem;font-weight:750;color:#059669"></span>
+        </div>`;
+      alertsPane.insertBefore(card, alertsPane.children[1] || alertsPane.firstChild);
+    }
+  }
+
+  window.syncFounderTgUiFromSummary = function() {
+    mountAdminV61Ui();
+    const fa = activeSummary && activeSummary.founderAlerts;
+    if (fa) {
+      const st = document.getElementById("tgMaskedStat");
+      if (st) st.textContent = fa.hasBotToken ? `(${fa.maskedToken})` : "(Not set yet)";
+      const subB = document.getElementById("pushSubsCountBadge");
+      if (subB) subB.textContent = fa.pushSubsCount ? `• ${fa.pushSubsCount} Web Push Devices` : "";
+      const cid = document.getElementById("tgChatIdInp");
+      if (cid && fa.chatId && !cid.value) cid.value = fa.chatId;
+      const vk = document.getElementById("vapidPubKeyInp");
+      if (vk && fa.vapidPublicKey && !vk.value) vk.value = fa.vapidPublicKey;
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+      setChk("tgChkEnabled", fa.enabled !== false);
+      setChk("tgChkSignup",  fa.onSignup !== false);
+      setChk("tgChkLead",    fa.onLead !== false);
+      setChk("tgChkPost",    fa.onPost !== false);
+      setChk("tgChkSafety",  fa.onSafety !== false);
+      setChk("tgChkSponsor", fa.onSponsor !== false);
+    }
+
+    if (activeSummary) {
+      const k = activeSummary.kpis || {};
+      const vs = (activeSummary.vadSambad && activeSummary.vadSambad.stats) || {};
+      const curSnap = { leads: k.totalLeads || 0, users: vs.totalUsers || 0, posts: vs.activePosts || 0, reps: vs.openReports || 0 };
+      if (prevSnap && adminOsAlertsOn && ("Notification" in window) && Notification.permission === "granted") {
+        const diffs = [];
+        if (curSnap.users > prevSnap.users) diffs.push(`+${curSnap.users - prevSnap.users} new @user`);
+        if (curSnap.leads > prevSnap.leads) diffs.push(`+${curSnap.leads - prevSnap.leads} new lead`);
+        if (curSnap.posts > prevSnap.posts) diffs.push(`+${curSnap.posts - prevSnap.posts} new post`);
+        if (curSnap.reps  > prevSnap.reps)  diffs.push(`+${curSnap.reps - prevSnap.reps} safety report`);
+        if (diffs.length) {
+          new Notification("🌾 Fasal Panna Live Activity", {
+            body: diffs.join(" • "),
+            icon: "https://fasalpanna.in/icon-192.png"
+          });
+        }
+      }
+      prevSnap = curSnap;
+    }
+  };
+
+  window.autoDetectFounderTgChatId = async function() {
+    const msg = document.getElementById("tgSaveMsg");
+    if (isDemo) { msg.textContent = "✓ Demo Mode: Simulated Chat ID 987654321 detected."; return; }
+    const { url, key } = getAdminGasCreds();
+    const tok = document.getElementById("tgBotTokenInp").value.trim();
+    msg.textContent = "⏳ Checking Telegram bot messages...";
+    const res = await callGasApi(url, { action: "founder_tg_detect", key: key, botToken: tok }, 15000);
+    if (res && res.ok) {
+      document.getElementById("tgChatIdInp").value = res.chatId;
+      document.getElementById("tgBotTokenInp").value = "";
+      if (activeSummary) activeSummary.founderAlerts = res.founderAlerts;
+      window.syncFounderTgUiFromSummary();
+      msg.textContent = `🟢 Auto-detected Chat ID ${res.chatId} (${res.detectedUser || "Connected"})!`;
+    } else {
+      msg.textContent = "⚠️ " + ((res && res.error) || "Failed to detect Chat ID.");
+    }
+  };
+
+  window.saveFounderTgSettings = async function() {
+    const msg = document.getElementById("tgSaveMsg");
+    if (isDemo) { msg.textContent = "✓ Demo Mode: Settings previewed locally."; return; }
+    const { url, key } = getAdminGasCreds();
+    msg.textContent = "⏳ Saving...";
+    const res = await callGasApi(url, {
+      action: "founder_tg_save",
+      key: key,
+      botToken: document.getElementById("tgBotTokenInp").value.trim(),
+      chatId: document.getElementById("tgChatIdInp").value.trim(),
+      vapidPublicKey: document.getElementById("vapidPubKeyInp").value.trim(),
+      enabled: document.getElementById("tgChkEnabled").checked,
+      onSignup: document.getElementById("tgChkSignup").checked,
+      onLead: document.getElementById("tgChkLead").checked,
+      onPost: document.getElementById("tgChkPost").checked,
+      onSafety: document.getElementById("tgChkSafety").checked,
+      onSponsor: document.getElementById("tgChkSponsor").checked
+    }, 15000);
+    if (res && res.ok) {
+      document.getElementById("tgBotTokenInp").value = "";
+      if (activeSummary) activeSummary.founderAlerts = res.founderAlerts;
+      window.syncFounderTgUiFromSummary();
+      msg.textContent = "🟢 Saved securely in Apps Script Vault!";
+    } else {
+      msg.textContent = "⚠️ " + ((res && res.error) || "Could not save settings.");
+    }
+  };
+
+  window.sendFounderTgTestAlert = async function() {
+    const msg = document.getElementById("tgSaveMsg");
+    if (isDemo) { msg.textContent = "✓ Demo Mode: Connect live Apps Script to send real Telegram push."; return; }
+    const { url, key } = getAdminGasCreds();
+    msg.textContent = "⏳ Sending test push to your phone...";
+    const res = await callGasApi(url, { action: "founder_tg_test", key: key }, 15000);
+    msg.textContent = (res && res.ok) ? "📲 Test alert delivered to your Telegram phone app!" : ("⚠️ " + ((res && res.error) || "Test failed."));
+  };
+
+  window.pushCurrentRegionalAlertToLivePhones = function() {
+    const msg = document.getElementById("tgSaveMsg");
+    const tEn = document.getElementById("alrtTitleEn")?.value.trim();
+    const mEn = document.getElementById("alrtMsgEn")?.value.trim();
+    if (!tEn) { msg.textContent = "⚠️ Enter an Alert Headline below first (or tap a Frost/Mandi preset)."; return; }
+
+    const cfg = getAdminSbCfg();
+    if (!cfg) { msg.textContent = "⚠️ Save Supabase URL & Public Key in Community & 1GB Cloud first."; return; }
+
+    /* Join & broadcast directly over fp_community_social_v50 so all open/background farmer phones buzz! */
+    const wsUrl = `${cfg.url.replace(/^http/i, "ws")}/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.anonKey)}&vsn=1.0.0`;
+    msg.textContent = "⏳ Broadcasting to connected user phones...";
+    try {
+      const bWs = new WebSocket(wsUrl);
+      bWs.onopen = () => {
+        const joinP = { config: { broadcast: { ack: false, self: false } } };
+        if (String(cfg.anonKey).startsWith("eyJ")) joinP.access_token = cfg.anonKey;
+        bWs.send(JSON.stringify({ topic: "realtime:fp_community_social_v50", event: "phx_join", payload: joinP, ref: "1" }));
+      };
+      bWs.onmessage = ev => {
+        let p = null;
+        try { p = JSON.parse(ev.data); } catch (e) {}
+        if (p && p.event === "phx_reply" && p.ref === "1") {
+          bWs.send(JSON.stringify({
+            topic: "realtime:fp_community_social_v50",
+            event: "broadcast",
+            payload: {
+              type: "broadcast",
+              event: "push_broadcast_v61",
+              payload: {
+                id: "adm_push_" + Date.now(),
+                targetState: document.getElementById("alrtStateSel")?.value || "ALL",
+                targetDistricts: document.getElementById("alrtDistsInp")?.value || "ALL",
+                title: tEn,
+                titleHi: document.getElementById("alrtTitleHi")?.value.trim() || tEn,
+                body: mEn,
+                bodyHi: document.getElementById("alrtMsgHi")?.value.trim() || mEn,
+                ctaTarget: document.getElementById("alrtCtaTarget")?.value || "sheet:weatherSheet"
+              }
+            },
+            ref: "2"
+          }));
+          msg.textContent = "📡 Live mobile notification pushed to connected user phones in target region!";
+          setTimeout(() => { try { bWs.close(); } catch (e) {} }, 800);
+        }
+      };
+    } catch (err) {
+      msg.textContent = "⚠️ Broadcast error: " + (err.message || err);
+    }
+  };
+
+  const origRenderDash = window.renderDashboard;
+  if (typeof origRenderDash === "function") {
+    window.renderDashboard = function() {
+      const r = origRenderDash.apply(this, arguments);
+      window.syncFounderTgUiFromSummary();
+      return r;
+    };
+  }
+  setTimeout(mountAdminV61Ui, 250);
+})();
 </script>
 </body>
 </html>
