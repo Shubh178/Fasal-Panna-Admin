@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b2218">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>Fasal Panna Admin v62.0 — Live Users, Agronomy, Leads &amp; 60w News Desk</title>
+<title>Fasal Panna Admin v62.1 — Live Users, Agronomy, Leads &amp; 60w News Desk</title>
 <style>
   :root{
     --forest:#0b2218;
@@ -338,7 +338,7 @@
   <div class="brand">
     <div class="brand-ico">FP</div>
     <div>
-      <h1>Fasal Panna • Admin Console</h1>
+      <h1>Fasal Panna • Admin Console <span style="font-size:.68rem;background:#059669;padding:2px 7px;border-radius:999px;vertical-align:middle">v62.1</span></h1>
       <small id="statusSub">Private Visitor Analytics, Agronomy Demand &amp; Farmer/Dealer CRM</small>
     </div>
   </div>
@@ -624,7 +624,7 @@
     <div class="panel">
       <div class="panel-hdr">
         <div>
-          <h3>⚡ Field Behavioural Sessions &amp; Live Stream</h3>
+          <h3>⚡ Field Behavioural Sessions &amp; Live Stream <span class="pill apk" style="vertical-align:middle;margin-left:6px">v62.1 ACTIVE</span></h3>
           <small id="streamSubMeta">Click any session row to inspect raw timestamped clicks, inferred read times, or ignore test devices</small>
         </div>
         <div class="fp-bi-ctrl">
@@ -2057,12 +2057,12 @@ function renderDevicesTable(){
 }
 
 /* =========================================================================
-   v62.0 BEHAVIOURAL INTELLIGENCE & FARMER PSYCHOLOGY ENGINE (#pane-stream)
+   v62.1 BEHAVIOURAL INTELLIGENCE & FARMER PSYCHOLOGY ENGINE (#pane-stream)
    Cross-references recentEvents + recentDevices + leads with zero backend breaks
    ========================================================================= */
 const BI_IGNORED_LS = "fp_bi_ignored_uids_v62";
 let biStreamState = {
-  mode: "sessions", // "sessions" | "raw"
+  mode: "sessions",
   mindset: "ALL",
   expandedId: null,
   lastSessions: []
@@ -2081,7 +2081,7 @@ function saveIgnoredAdminUids(setObj){
 
 function promptIgnoreAdminDevice(prefillUid){
   const ignored = getIgnoredAdminUids();
-  const defVal = prefillUid || "fp_my01plsu_kr";
+  const defVal = prefillUid || "fp_my02ky2x_rz";
   const inp = prompt(
     "Enter Device ID (fp_...) to exclude from farmer psychology KPIs (or type CLEAR to reset ignored list):",
     defVal
@@ -2145,8 +2145,15 @@ function fmtShortIstBi(dt){
   return dt.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
+function findNavTabBtn(tabName){
+  return Array.from(document.querySelectorAll(".nav-tabs .ntab")).find(b => {
+    const oc = b.getAttribute("onclick") || "";
+    return oc.includes("'" + tabName + "'") || oc.includes('"' + tabName + '"');
+  }) || null;
+}
+
 function jumpHotspotToRegionalAlert(stateCode, districtName, cropId){
-  const alertTabBtn = document.querySelector(".nav-tabs .ntab[onclick*="'alerts'"]");
+  const alertTabBtn = findNavTabBtn("alerts");
   if(alertTabBtn) switchTab("alerts", alertTabBtn);
   initAlertsDeskOnce();
   const stSel = document.getElementById("alrtStateSel");
@@ -2167,7 +2174,7 @@ function jumpHotspotToRegionalAlert(stateCode, districtName, cropId){
 }
 
 function jumpQueryToNewsDesk(queryStr){
-  const newsTabBtn = document.querySelector(".nav-tabs .ntab[onclick*="'news'"]");
+  const newsTabBtn = findNavTabBtn("news");
   if(newsTabBtn) switchTab("news", newsTabBtn);
   const tEn = document.getElementById("nwTitleEn");
   if(tEn && queryStr) tEn.value = `Field Advisory & Update on "${queryStr}" for Farmers`;
@@ -2277,7 +2284,7 @@ function buildStreamBehaviouralSessions(){
     const queries = [...new Set(s.events.map(e => e.query).filter(Boolean))];
     const blob = s.events.map(e => `${e.event} ${e.card} ${e.query}`).join(" ").toLowerCase();
 
-    const isThrashing = (s.events.length >= 5 && spanSec <= 20 && deepReads === 0) || rapidDupes >= 3;
+    const isThrashing = (s.events.length >= 5 && spanSec <= 20 && deepReads === 0) || rapidDupes >= 3 || (s.events.length === 2 && spanSec <= 2 && /community_open/.test(blob) && /app_open/.test(blob));
     const hasPestUrgency = /pest|disease|aphid|termite|blight|borer|mahu|chepa|माहू|चेपा|दीमक|झुलसा|रोग|spray|coragen|amistar|simodis/.test(blob);
     const hasMandiPrice = /mandi|bhav|price|rate|msp|weather|rain/.test(blob);
     const hasPeerValidation = cleanSteps.some((st, i) =>
@@ -2287,7 +2294,7 @@ function buildStreamBehaviouralSessions(){
 
     let mindset = { key: "CASUAL", label: "Casual Exploration", bg: "#f1f5f9", fg: "#475569" };
     if(isThrashing){
-      mindset = { key: "FRICTION", label: "⚠️ UI Friction / Thrash", bg: "#fef2f2", fg: "#b91c1c" };
+      mindset = { key: "FRICTION", label: "⚠️ Rapid Auto-Fire / Thrash", bg: "#fef2f2", fg: "#b91c1c" };
     } else if(hasPestUrgency){
       mindset = { key: "URGENCY", label: "🔥 Crop Threat / Urgency", bg: "#fff7ed", fg: "#c2410c" };
     } else if(hasMandiPrice){
@@ -2393,7 +2400,7 @@ function renderEventsTable(){
       </div>
       <div class="kpi">
         <small>UI Friction &amp; Search Intent</small>
-        <b>${thrashCnt} Thrash / Loops</b>
+        <b>${thrashCnt} Auto-Fire / Loops</b>
         <span style="display:flex;justify-content:space-between;align-items:center;gap:6px">
           <em>${allQueries.length} live searches${topQuery ? ` ("${esc(topQuery)}")` : ""}</em>
           ${topQuery ? `<button type="button" class="btn" style="height:23px;padding:0 8px;font-size:.68rem;border-color:#10b981;color:#065f46" onclick="jumpQueryToNewsDesk('${esc(topQuery)}')">📰 60w Brief</button>` : ""}
@@ -2744,10 +2751,7 @@ function loadDemoMode(){
       { ts:"2026-12-23 16:52:15", uid:"fp_m4x82c", event:"mandi_open", crop:"tomato", card:"jaipur_yard", query:"", state:"RJ", district:"Jaipur", lang:"hi", platform:"APK / TWA" },
       { ts:"2026-12-23 16:51:44", uid:"fp_m4x82c", event:"card_view", crop:"tomato", card:"tomato_blight", query:"", state:"RJ", district:"Jaipur", lang:"hi", platform:"APK / TWA" },
       { ts:"2026-12-23 16:50:12", uid:"fp_testloop1", event:"app_open", crop:"wheat", card:"blueprint", query:"", state:"RJ", district:"Jaipur", lang:"en", platform:"Mobile Web" },
-      { ts:"2026-12-23 16:50:09", uid:"fp_testloop1", event:"community_open", crop:"mustard", card:"all", query:"", state:"RJ", district:"Jaipur", lang:"en", platform:"Mobile Web" },
-      { ts:"2026-12-23 16:50:07", uid:"fp_testloop1", event:"app_open", crop:"wheat", card:"blueprint", query:"", state:"RJ", district:"Jaipur", lang:"en", platform:"Mobile Web" },
-      { ts:"2026-12-23 16:50:05", uid:"fp_testloop1", event:"community_open", crop:"mustard", card:"all", query:"", state:"RJ", district:"Jaipur", lang:"en", platform:"Mobile Web" },
-      { ts:"2026-12-23 16:50:02", uid:"fp_testloop1", event:"app_open", crop:"wheat", card:"blueprint", query:"", state:"RJ", district:"Jaipur", lang:"en", platform:"Mobile Web" }
+      { ts:"2026-12-23 16:50:09", uid:"fp_testloop1", event:"community_open", crop:"mustard", card:"all", query:"", state:"RJ", district:"Jaipur", lang:"en", platform:"Mobile Web" }
     ]
   };
   openDashboardUI();

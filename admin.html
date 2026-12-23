@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b2218">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>Fasal Panna Admin v61.0 — Live Users, Agronomy, Leads &amp; 60w News Desk</title>
+<title>Fasal Panna Admin v62.1 — Live Users, Agronomy, Leads &amp; 60w News Desk</title>
 <style>
   :root{
     --forest:#0b2218;
@@ -338,7 +338,7 @@
   <div class="brand">
     <div class="brand-ico">FP</div>
     <div>
-      <h1>Fasal Panna • Admin Console</h1>
+      <h1>Fasal Panna • Admin Console <span style="font-size:.68rem;background:#059669;padding:2px 7px;border-radius:999px;vertical-align:middle">v62.1</span></h1>
       <small id="statusSub">Private Visitor Analytics, Agronomy Demand &amp; Farmer/Dealer CRM</small>
     </div>
   </div>
@@ -569,27 +569,100 @@
     </div>
   </div>
 
-  <!-- TAB 5: LIVE STREAM -->
+  <!-- TAB 5: LIVE BEHAVIOURAL INTELLIGENCE & SESSION STREAM -->
   <div class="tab-pane" id="pane-stream">
+    <style>
+      .fp-bi-ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      .fp-bi-seg{display:inline-flex;background:#f1f5f9;padding:3px;border-radius:999px;border:1px solid var(--bdr)}
+      .fp-bi-seg button{border:none;background:transparent;padding:5px 12px;border-radius:999px;font-size:.75rem;font-weight:800;color:var(--txt-2);cursor:pointer;transition:.14s}
+      .fp-bi-seg button.on{background:var(--forest);color:#fff}
+      .fp-bi-pills{display:flex;gap:6px;flex-wrap:wrap}
+      .fp-bi-pill{border:1px solid var(--bdr);background:#fff;color:var(--txt-2);padding:5px 11px;border-radius:999px;font-size:.74rem;font-weight:750;cursor:pointer;transition:.14s}
+      .fp-bi-pill:hover{background:#f8fafc}
+      .fp-bi-pill.on{background:var(--forest);border-color:var(--forest);color:#fff}
+      .fp-bi-trail{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+      .fp-bi-chip{display:inline-flex;align-items:center;gap:4px;background:#f1f5f9;border:1px solid var(--bdr);color:var(--txt);padding:3px 8px;border-radius:7px;font-size:.73rem;font-weight:700}
+      .fp-bi-chip.deep{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+      .fp-bi-chip.thrash{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+      .fp-bi-chip.search{background:#fffbeb;border-color:#fde68a;color:#92400e}
+      .fp-bi-srow{cursor:pointer;transition:background .12s}
+      .fp-bi-srow:hover td{background:#f8fafc}
+      .fp-bi-bar{width:52px;height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+      .fp-bi-bar i{display:block;height:100%;border-radius:999px}
+      .fp-bi-drawer{background:#f8fafc!important;padding:12px 16px!important}
+      .fp-bi-uid{font-family:ui-monospace,monospace;font-size:.72rem;background:#f1f5f9;border:1px solid #cbd5e1;color:var(--txt-2);padding:2px 7px;border-radius:6px;cursor:pointer}
+      .fp-bi-uid:hover{background:#e2e8f0}
+    </style>
+
+    <!-- 4-Card Behavioural Psychology KPI Strip -->
+    <div class="kpi-grid" id="streamIntelKpis"></div>
+
+    <!-- 2 High-Signal Behavioural Widgets: Mindset Breakdown + Peak Farm Hours & Drop-offs -->
+    <div class="grid-2-eq" style="margin-bottom:16px">
+      <div class="panel">
+        <div class="panel-hdr" style="margin-bottom:8px">
+          <div>
+            <h3>🧠 Live Farmer Psychological Mindsets</h3>
+            <small>Auto-classified from click sequences, search queries &amp; card read dwell time</small>
+          </div>
+        </div>
+        <div class="rank-list" id="streamMindsetRanks"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr" style="margin-bottom:8px">
+          <div>
+            <h3>🚪 Top Exit / Hesitation Screens &amp; Peak Farm Hours</h3>
+            <small>Last card before farmers leave + active IST time-of-day window</small>
+          </div>
+        </div>
+        <div class="rank-list" id="streamExitRanks"></div>
+      </div>
+    </div>
+
+    <!-- Main Session Intelligence & Raw Stream Panel -->
     <div class="panel">
       <div class="panel-hdr">
         <div>
-          <h3>⚡ Recent 120 Field Actions</h3>
-          <small>Real-time stream of opens, card flips, searches, weather &amp; mandi checks</small>
+          <h3>⚡ Field Behavioural Sessions &amp; Live Stream <span class="pill apk" style="vertical-align:middle;margin-left:6px">v62.1 ACTIVE</span></h3>
+          <small id="streamSubMeta">Click any session row to inspect raw timestamped clicks, inferred read times, or ignore test devices</small>
+        </div>
+        <div class="fp-bi-ctrl">
+          <label class="btn" style="height:32px;font-size:.74rem;cursor:pointer">
+            <input type="checkbox" id="biHideAdminChk" checked onchange="renderEventsTable()">
+            <span>Hide Test Devices (<span id="biIgnoredCnt">0</span>)</span>
+          </label>
+          <button type="button" class="btn" style="height:32px;font-size:.74rem" onclick="promptIgnoreAdminDevice()">+ Ignore My Device</button>
+          <button type="button" class="btn" style="height:32px;font-size:.74rem" onclick="exportSessionsIntelCsv()">⬇ Export Sessions CSV</button>
+          <div class="fp-bi-seg">
+            <button type="button" class="on" id="biModeSessBtn" onclick="setStreamViewMode('sessions')">Farmer Sessions</button>
+            <button type="button" id="biModeRawBtn" onclick="setStreamViewMode('raw')">Raw 120 Logs</button>
+          </div>
         </div>
       </div>
+
+      <div class="toolbar" style="justify-content:space-between">
+        <div class="fp-bi-pills" id="biMindsetPills">
+          <button type="button" class="fp-bi-pill on" data-ms="ALL" onclick="setStreamMindsetFilter('ALL', this)">All Mindsets</button>
+          <button type="button" class="fp-bi-pill" data-ms="URGENCY" onclick="setStreamMindsetFilter('URGENCY', this)">🔥 Crop Urgency</button>
+          <button type="button" class="fp-bi-pill" data-ms="MANDI" onclick="setStreamMindsetFilter('MANDI', this)">💰 Selling / Mandi</button>
+          <button type="button" class="fp-bi-pill" data-ms="VALIDATION" onclick="setStreamMindsetFilter('VALIDATION', this)">🟣 Peer Validation</button>
+          <button type="button" class="fp-bi-pill" data-ms="LEARNING" onclick="setStreamMindsetFilter('LEARNING', this)">🟢 Deep Read (&gt;12s)</button>
+          <button type="button" class="fp-bi-pill" data-ms="FRICTION" onclick="setStreamMindsetFilter('FRICTION', this)">⚠️ UI Friction / Thrash</button>
+        </div>
+        <input type="search" id="biStreamSearch" style="max-width:260px" placeholder="Filter crop, district, query, name or fp_..." oninput="renderEventsTable()">
+      </div>
+
       <div class="tbl-wrap">
         <table>
-          <thead>
+          <thead id="eventsThead">
             <tr>
-              <th>Time (IST)</th>
-              <th>Event</th>
-              <th>Crop</th>
-              <th>Card / Detail</th>
-              <th>Search Query</th>
+              <th>Last Active</th>
+              <th>Farmer &amp; Trust Stage</th>
               <th>Region</th>
-              <th>Platform</th>
-              <th>Device</th>
+              <th>Session Journey &amp; Read Dwell</th>
+              <th>Psychological Mindset</th>
+              <th>Conviction</th>
             </tr>
           </thead>
           <tbody id="eventsTbody"></tbody>
@@ -1983,23 +2056,528 @@ function renderDevicesTable(){
   }).join("");
 }
 
-function renderEventsTable(){
-  const list = (activeSummary && activeSummary.recentEvents) || [];
-  const tb = document.getElementById("eventsTbody");
-  if(!list.length){
-    tb.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--mut)">No live events yet.</td></tr>`;
-    return;
+/* =========================================================================
+   v62.1 BEHAVIOURAL INTELLIGENCE & FARMER PSYCHOLOGY ENGINE (#pane-stream)
+   Cross-references recentEvents + recentDevices + leads with zero backend breaks
+   ========================================================================= */
+const BI_IGNORED_LS = "fp_bi_ignored_uids_v62";
+let biStreamState = {
+  mode: "sessions",
+  mindset: "ALL",
+  expandedId: null,
+  lastSessions: []
+};
+
+function getIgnoredAdminUids(){
+  try {
+    const arr = JSON.parse(localStorage.getItem(BI_IGNORED_LS) || "[]");
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch(e){ return new Set(); }
+}
+
+function saveIgnoredAdminUids(setObj){
+  try { localStorage.setItem(BI_IGNORED_LS, JSON.stringify([...setObj])); } catch(e){}
+}
+
+function promptIgnoreAdminDevice(prefillUid){
+  const ignored = getIgnoredAdminUids();
+  const defVal = prefillUid || "fp_my02ky2x_rz";
+  const inp = prompt(
+    "Enter Device ID (fp_...) to exclude from farmer psychology KPIs (or type CLEAR to reset ignored list):",
+    defVal
+  );
+  if(!inp) return;
+  const clean = inp.trim();
+  if(clean.toUpperCase() === "CLEAR"){
+    saveIgnoredAdminUids(new Set());
+  } else {
+    ignored.add(clean);
+    saveIgnoredAdminUids(ignored);
   }
-  tb.innerHTML = list.map(ev => `<tr>
-    <td style="white-space:nowrap;font-size:.74rem;color:var(--mut)">${esc(ev.ts)}</td>
-    <td><span class="pill web" style="font-weight:800;color:var(--forest)">${esc(ev.event)}</span></td>
-    <td style="text-transform:capitalize;font-weight:650">${esc(ev.crop || "—")}</td>
-    <td>${esc(ev.card || "—")}</td>
-    <td>${ev.query ? `<b style="color:#047857">"${esc(ev.query)}"</b>` : "—"}</td>
-    <td>${esc([ev.district, ev.state].filter(Boolean).join(", "))}</td>
-    <td>${platBadge(ev.platform)}</td>
-    <td><code style="font-size:.71rem;color:var(--mut)">${esc(String(ev.uid||"").slice(0,14))}</code></td>
-  </tr>`).join("");
+  renderEventsTable();
+}
+
+function setStreamViewMode(mode){
+  biStreamState.mode = mode === "raw" ? "raw" : "sessions";
+  document.getElementById("biModeSessBtn")?.classList.toggle("on", biStreamState.mode === "sessions");
+  document.getElementById("biModeRawBtn")?.classList.toggle("on", biStreamState.mode === "raw");
+  renderEventsTable();
+}
+
+function setStreamMindsetFilter(ms, btnEl){
+  biStreamState.mindset = ms || "ALL";
+  document.querySelectorAll("#biMindsetPills .fp-bi-pill").forEach(b => b.classList.remove("on"));
+  if(btnEl) btnEl.classList.add("on");
+  if(biStreamState.mode === "raw") setStreamViewMode("sessions");
+  else renderEventsTable();
+}
+
+function filterStreamByToken(tok){
+  const el = document.getElementById("biStreamSearch");
+  if(!el) return;
+  el.value = (el.value.trim() === tok) ? "" : tok;
+  renderEventsTable();
+}
+
+function toggleBiSessionDrawer(sessId){
+  biStreamState.expandedId = (biStreamState.expandedId === sessId) ? null : sessId;
+  renderEventsTable();
+}
+
+function parseFpEventDate(tsStr){
+  if(!tsStr) return new Date();
+  const s = String(tsStr).trim();
+  const direct = new Date(s);
+  if(!isNaN(direct.getTime())) return direct;
+  const isoIst = new Date(s.replace(" ", "T") + "+05:30");
+  return isNaN(isoIst.getTime()) ? new Date() : isoIst;
+}
+
+function fmtRelTimeBi(dt){
+  const diffSec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+  if(diffSec < 60) return `${diffSec}s ago`;
+  if(diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if(diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  return `${Math.floor(diffSec / 86400)}d ago`;
+}
+
+function fmtShortIstBi(dt){
+  return dt.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function findNavTabBtn(tabName){
+  return Array.from(document.querySelectorAll(".nav-tabs .ntab")).find(b => {
+    const oc = b.getAttribute("onclick") || "";
+    return oc.includes("'" + tabName + "'") || oc.includes('"' + tabName + '"');
+  }) || null;
+}
+
+function jumpHotspotToRegionalAlert(stateCode, districtName, cropId){
+  const alertTabBtn = findNavTabBtn("alerts");
+  if(alertTabBtn) switchTab("alerts", alertTabBtn);
+  initAlertsDeskOnce();
+  const stSel = document.getElementById("alrtStateSel");
+  const dInp  = document.getElementById("alrtDistsInp");
+  const crSel = document.getElementById("alrtCropSel");
+  if(stSel && stateCode) stSel.value = stateCode.toUpperCase();
+  if(dInp && districtName) dInp.value = districtName;
+  const cMeta = findAdminCropMeta(cropId);
+  if(crSel) crSel.value = cMeta ? cMeta.id : "ALL";
+  const cropEn = cMeta ? cMeta.en : (cropId || "Crop");
+  const cropHi = cMeta ? cMeta.hi : (cropId || "फ़सल");
+  document.getElementById("alrtSeverity").value = "warning";
+  document.getElementById("alrtTitleEn").value = `⚠️ High Field Activity Alert: ${cropEn} Advisory for ${districtName} Belt`;
+  document.getElementById("alrtTitleHi").value = `⚠️ ${districtName} क्षेत्र में ${cropHi} सुरक्षा एवं सामयिक सलाह`;
+  if(cMeta) document.getElementById("alrtCtaTarget").value = `crop:${cMeta.id}`;
+  updateAlertLivePreview();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function jumpQueryToNewsDesk(queryStr){
+  const newsTabBtn = findNavTabBtn("news");
+  if(newsTabBtn) switchTab("news", newsTabBtn);
+  const tEn = document.getElementById("nwTitleEn");
+  if(tEn && queryStr) tEn.value = `Field Advisory & Update on "${queryStr}" for Farmers`;
+  document.getElementById("nwTopic").value = "tech";
+  updateNewsCardPreview();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function buildStreamBehaviouralSessions(){
+  const rawList = (activeSummary && activeSummary.recentEvents) || [];
+  const devList = (activeSummary && activeSummary.recentDevices) || [];
+  const leadList = (activeSummary && activeSummary.leads) || [];
+
+  const devByUid = {};
+  devList.forEach(d => { if(d && d.uid) devByUid[d.uid] = d; });
+  const leadByUid = {};
+  leadList.forEach(l => { if(l && l.uid) leadByUid[l.uid] = l; });
+
+  const ignored = getIgnoredAdminUids();
+  const cntBadge = document.getElementById("biIgnoredCnt");
+  if(cntBadge) cntBadge.textContent = String(ignored.size);
+  const hideAdmin = Boolean(document.getElementById("biHideAdminChk")?.checked);
+
+  const norm = rawList.map((ev, idx) => {
+    const dt = parseFpEventDate(ev.ts || ev.created_at);
+    const uid = String(ev.uid || ev.device_id || "fp_guest").trim();
+    return {
+      _idx: idx,
+      dt: dt,
+      tsMs: dt.getTime(),
+      tsRaw: String(ev.ts || ev.created_at || ""),
+      uid: uid,
+      isIgnored: ignored.has(uid) || Boolean(ev.is_admin),
+      event: String(ev.event || ev.event_type || "app_open").trim(),
+      crop: String(ev.crop || "").trim(),
+      card: String(ev.card || ev.card_detail || "").trim(),
+      query: String(ev.query || ev.search_query || "").trim(),
+      district: String(ev.district || "").trim(),
+      state: String(ev.state || "RJ").trim(),
+      lang: String(ev.lang || "hi").trim(),
+      platform: String(ev.platform || "Mobile Web").trim(),
+      explicitDwellMs: Number(ev.dwell_ms || 0)
+    };
+  }).filter(e => !hideAdmin || !e.isIgnored);
+
+  const asc = [...norm].sort((a, b) => a.tsMs - b.tsMs);
+  const sessions = [];
+  const activeByUid = {};
+
+  asc.forEach(ev => {
+    let s = activeByUid[ev.uid];
+    const gapMs = s ? (ev.tsMs - s.lastTsMs) : Infinity;
+    if(!s || gapMs > 15 * 60 * 1000){
+      const devMeta = devByUid[ev.uid] || {};
+      const leadMeta = leadByUid[ev.uid] || {};
+      s = {
+        id: `${ev.uid}_${ev.tsMs}`,
+        uid: ev.uid,
+        name: leadMeta.name || devMeta.name || "",
+        role: leadMeta.role || devMeta.role || "",
+        mobile: leadMeta.mobile || devMeta.mobile || "",
+        farmSize: leadMeta.farmSize || devMeta.farmSize || "",
+        partner: leadMeta.partner || "",
+        histSessions: Number(devMeta.sessions || 1),
+        histActions: Number(devMeta.actions || 1),
+        district: ev.district || devMeta.district || "Jaipur",
+        state: ev.state || devMeta.state || "RJ",
+        platform: ev.platform || devMeta.platform || "Mobile Web",
+        lang: ev.lang || devMeta.lang || "hi",
+        startDt: ev.dt,
+        lastDt: ev.dt,
+        startTsMs: ev.tsMs,
+        lastTsMs: ev.tsMs,
+        events: []
+      };
+      sessions.push(s);
+      activeByUid[ev.uid] = s;
+    } else {
+      const prev = s.events[s.events.length - 1];
+      if(prev && !prev.dwellMs && gapMs >= 0 && gapMs <= 180000){
+        prev.dwellMs = gapMs;
+      }
+      s.lastDt = ev.dt;
+      s.lastTsMs = ev.tsMs;
+    }
+    s.events.push(Object.assign({ dwellMs: ev.explicitDwellMs || 0 }, ev));
+  });
+
+  const enriched = sessions.map(s => {
+    const cleanSteps = [];
+    let rapidDupes = 0;
+
+    s.events.forEach(e => {
+      const prev = cleanSteps[cleanSteps.length - 1];
+      if(prev && prev.event === e.event && prev.crop === e.crop && prev.card === e.card && (prev.dwellMs || 0) < 3000){
+        rapidDupes++;
+        prev.dwellMs = (prev.dwellMs || 0) + (e.dwellMs || 0);
+      } else {
+        cleanSteps.push(Object.assign({}, e));
+      }
+    });
+
+    const totalDwellMs = cleanSteps.reduce((acc, x) => acc + (x.dwellMs || 0), 0);
+    const deepReads = cleanSteps.filter(x => (x.dwellMs || 0) >= 12000).length;
+    const spanSec = Math.max(1, Math.round((s.lastTsMs - s.startTsMs) / 1000));
+    const crops = [...new Set(s.events.map(e => e.crop).filter(c => c && c !== "—"))];
+    const queries = [...new Set(s.events.map(e => e.query).filter(Boolean))];
+    const blob = s.events.map(e => `${e.event} ${e.card} ${e.query}`).join(" ").toLowerCase();
+
+    const isThrashing = (s.events.length >= 5 && spanSec <= 20 && deepReads === 0) || rapidDupes >= 3 || (s.events.length === 2 && spanSec <= 2 && /community_open/.test(blob) && /app_open/.test(blob));
+    const hasPestUrgency = /pest|disease|aphid|termite|blight|borer|mahu|chepa|माहू|चेपा|दीमक|झुलसा|रोग|spray|coragen|amistar|simodis/.test(blob);
+    const hasMandiPrice = /mandi|bhav|price|rate|msp|weather|rain/.test(blob);
+    const hasPeerValidation = cleanSteps.some((st, i) =>
+      /blueprint|card_view/.test(`${st.event} ${st.card}`.toLowerCase()) &&
+      cleanSteps.slice(i + 1, i + 4).some(nx => /community|vad|post|dm/.test(`${nx.event} ${nx.card}`.toLowerCase()))
+    ) || /community_open|vs_|post|poll/.test(blob);
+
+    let mindset = { key: "CASUAL", label: "Casual Exploration", bg: "#f1f5f9", fg: "#475569" };
+    if(isThrashing){
+      mindset = { key: "FRICTION", label: "⚠️ Rapid Auto-Fire / Thrash", bg: "#fef2f2", fg: "#b91c1c" };
+    } else if(hasPestUrgency){
+      mindset = { key: "URGENCY", label: "🔥 Crop Threat / Urgency", bg: "#fff7ed", fg: "#c2410c" };
+    } else if(hasMandiPrice){
+      mindset = { key: "MANDI", label: "💰 Price & Weather Check", bg: "#eff6ff", fg: "#1d4ed8" };
+    } else if(hasPeerValidation){
+      mindset = { key: "VALIDATION", label: "🟣 Peer Social Validation", bg: "#faf5ff", fg: "#7e22ce" };
+    } else if(deepReads >= 1 || totalDwellMs >= 15000 || queries.length > 0){
+      mindset = { key: "LEARNING", label: "🟢 Deep Advisory Read", bg: "#ecfdf5", fg: "#065f46" };
+    }
+
+    let trustStage = "Stage 0 • Cold Visitor";
+    let trustColor = "#64748b";
+    if(s.name || /profile_saved|share|post_create|poll_vote/.test(blob)){
+      trustStage = s.name ? `★ Registered ${s.role || "Farmer"}` : "Stage 3 • Village Advocate";
+      trustColor = "#059669";
+    } else if(s.histSessions >= 3){
+      trustStage = `Stage 2 • Habit (${s.histSessions} visits)`;
+      trustColor = "#0284c7";
+    } else if(deepReads >= 1 || queries.length > 0){
+      trustStage = "Stage 1 • Utility Seeker";
+      trustColor = "#0f766e";
+    }
+
+    let conviction = Math.min(100, Math.max(8,
+      (deepReads * 26) +
+      (queries.length * 15) +
+      (s.name ? 25 : 0) +
+      (s.histSessions >= 3 ? 15 : 0) +
+      (/share/.test(blob) ? 30 : 0) +
+      Math.min(22, Math.round(totalDwellMs / 2500)) -
+      (isThrashing ? 25 : 0)
+    ));
+
+    const lastEv = s.events[s.events.length - 1];
+    const exitLabel = `${(lastEv.crop || "App").toUpperCase()} • ${lastEv.card || lastEv.event}`;
+
+    return Object.assign(s, {
+      cleanSteps,
+      totalDwellMs,
+      deepReads,
+      spanSec,
+      crops,
+      queries,
+      mindset,
+      trustStage,
+      trustColor,
+      conviction,
+      exitLabel
+    });
+  }).reverse();
+
+  biStreamState.lastSessions = enriched;
+  return { rawFiltered: [...norm].sort((a, b) => b.tsMs - a.tsMs), sessions: enriched };
+}
+
+function renderEventsTable(){
+  const { rawFiltered, sessions } = buildStreamBehaviouralSessions();
+
+  const kpiEl = document.getElementById("streamIntelKpis");
+  if(kpiEl){
+    const uniqUids = new Set(sessions.map(s => s.uid)).size;
+    const habitCnt = sessions.filter(s => s.histSessions >= 2 || s.name).length;
+    const habitPct = sessions.length ? Math.round((habitCnt / sessions.length) * 100) : 0;
+
+    const deepSessCnt = sessions.filter(s => s.deepReads >= 1 || s.totalDwellMs >= 12000).length;
+    const deepPct = sessions.length ? Math.round((deepSessCnt / sessions.length) * 100) : 0;
+    const avgReadSec = sessions.length ? Math.round(sessions.reduce((a, b) => a + b.totalDwellMs, 0) / sessions.length / 1000) : 0;
+
+    const spotCounts = {};
+    const spotMeta = {};
+    sessions.forEach(s => {
+      s.crops.forEach(c => {
+        const key = `${s.district || "Jaipur"}, ${s.state || "RJ"} • ${c.toUpperCase()}`;
+        spotCounts[key] = (spotCounts[key] || 0) + 1;
+        spotMeta[key] = { state: s.state || "RJ", district: s.district || "Jaipur", crop: c };
+      });
+    });
+    const topSpotEntry = Object.entries(spotCounts).sort((a, b) => b[1] - a[1])[0];
+    const spInfo = topSpotEntry ? spotMeta[topSpotEntry[0]] : null;
+
+    const thrashCnt = sessions.filter(s => s.mindset.key === "FRICTION").length;
+    const allQueries = rawFiltered.map(r => r.query).filter(Boolean);
+    const topQuery = allQueries[0] || ((activeSummary?.topSearches?.[0]?.query) || "");
+
+    kpiEl.innerHTML = `
+      <div class="kpi">
+        <small>Real Farmers vs Raw Clicks</small>
+        <b>${uniqUids} Farmers</b>
+        <span>${sessions.length} sessions (${rawFiltered.length} actions) • ${habitPct}% returning/known</span>
+      </div>
+      <div class="kpi">
+        <small>Advisory Read Conviction</small>
+        <b>${deepPct}% Deep Read</b>
+        <span>Avg ${avgReadSec}s active dwell • &ge;12s card read threshold</span>
+      </div>
+      <div class="kpi">
+        <small>Top District • Crop Hotspot</small>
+        <b style="font-size:1.12rem">${topSpotEntry ? esc(topSpotEntry[0]) : "Awaiting Crop Opens"}</b>
+        <span style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <em>${topSpotEntry ? topSpotEntry[1] + " active sessions" : "Live velocity"}</em>
+          ${spInfo ? `<button type="button" class="btn pri" style="height:23px;padding:0 8px;font-size:.68rem" onclick="jumpHotspotToRegionalAlert('${esc(spInfo.state)}','${esc(spInfo.district)}','${esc(spInfo.crop)}')">🚨 Broadcast Alert</button>` : ""}
+        </span>
+      </div>
+      <div class="kpi">
+        <small>UI Friction &amp; Search Intent</small>
+        <b>${thrashCnt} Auto-Fire / Loops</b>
+        <span style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <em>${allQueries.length} live searches${topQuery ? ` ("${esc(topQuery)}")` : ""}</em>
+          ${topQuery ? `<button type="button" class="btn" style="height:23px;padding:0 8px;font-size:.68rem;border-color:#10b981;color:#065f46" onclick="jumpQueryToNewsDesk('${esc(topQuery)}')">📰 60w Brief</button>` : ""}
+        </span>
+      </div>
+    `;
+  }
+
+  const msCounts = {};
+  sessions.forEach(s => { msCounts[s.mindset.label] = (msCounts[s.mindset.label] || 0) + 1; });
+  const msArr = Object.entries(msCounts).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
+  renderRankList("streamMindsetRanks", msArr, "label", "count", " sessions");
+
+  const exitCounts = {};
+  const hourBuckets = { "🌅 Morning (5–10 AM)": 0, "☀️ Midday (10 AM–4 PM)": 0, "🌇 Evening (4–9 PM)": 0, "🌙 Night (9 PM–5 AM)": 0 };
+  sessions.forEach(s => {
+    exitCounts[`Exit @ ${s.exitLabel}`] = (exitCounts[`Exit @ ${s.exitLabel}`] || 0) + 1;
+    const hr = Number(s.lastDt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false }));
+    if(hr >= 5 && hr < 10) hourBuckets["🌅 Morning (5–10 AM)"]++;
+    else if(hr >= 10 && hr < 16) hourBuckets["☀️ Midday (10 AM–4 PM)"]++;
+    else if(hr >= 16 && hr < 21) hourBuckets["🌇 Evening (4–9 PM)"]++;
+    else hourBuckets["🌙 Night (9 PM–5 AM)"]++;
+  });
+  const topPeak = Object.entries(hourBuckets).sort((a, b) => b[1] - a[1])[0];
+  const exitArr = Object.entries(exitCounts)
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4);
+  if(topPeak && topPeak[1] > 0){
+    exitArr.unshift({ label: `⏰ Peak Window: ${topPeak[0]}`, count: topPeak[1] });
+  }
+  renderRankList("streamExitRanks", exitArr, "label", "count", " sessions");
+
+  const th = document.getElementById("eventsThead");
+  const tb = document.getElementById("eventsTbody");
+  if(!tb) return;
+  const q = (document.getElementById("biStreamSearch")?.value || "").trim().toLowerCase();
+
+  if(biStreamState.mode === "sessions"){
+    if(th){
+      th.innerHTML = `<tr>
+        <th>Last Active</th>
+        <th>Farmer &amp; Trust Stage</th>
+        <th>Region</th>
+        <th>Session Journey &amp; Read Dwell</th>
+        <th>Psychological Mindset</th>
+        <th>Conviction</th>
+      </tr>`;
+    }
+    const vis = sessions.filter(s => {
+      if(biStreamState.mindset !== "ALL" && s.mindset.key !== biStreamState.mindset) return false;
+      if(!q) return true;
+      const hay = `${s.uid} ${s.name} ${s.role} ${s.district} ${s.state} ${s.crops.join(" ")} ${s.queries.join(" ")} ${s.mindset.label} ${s.platform}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    if(!vis.length){
+      tb.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--mut)">No farmer sessions match the current mindset or search filter.</td></tr>`;
+      return;
+    }
+
+    tb.innerHTML = vis.map(s => {
+      const chips = s.cleanSteps.slice(0, 4).map(st => {
+        const sec = st.dwellMs >= 1000 ? `${Math.round(st.dwellMs / 1000)}s` : "";
+        if(st.query){
+          return `<span class="fp-bi-chip search">🔍 "${esc(st.query)}"</span>`;
+        }
+        const lbl = `${st.crop ? st.crop + ": " : ""}${st.card || st.event}`;
+        const cls = st.dwellMs >= 12000 ? "deep" : (s.mindset.key === "FRICTION" ? "thrash" : "");
+        return `<span class="fp-bi-chip ${cls}">${esc(lbl)}${sec ? ` <small style="opacity:.75">(${sec})</small>` : ""}</span>`;
+      }).join(`<span style="color:#94a3b8;font-size:.72rem">→</span>`);
+      const extraChip = s.cleanSteps.length > 4 ? `<span class="fp-bi-chip">+${s.cleanSteps.length - 4} more</span>` : "";
+
+      const cleanMob = String(s.mobile || "").replace(/\D+/g, "").slice(-10);
+      const identityHtml = s.name
+        ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+             <strong style="color:var(--txt)">${esc(s.name)}</strong>
+             ${cleanMob.length === 10 ? `<a class="wa-btn" style="padding:1px 6px;font-size:.67rem" target="_blank" rel="noopener" onclick="event.stopPropagation()" href="https://wa.me/91${cleanMob}">💬 WA</a>` : ""}
+           </div>
+           <small style="display:block;color:${s.trustColor};font-weight:800">${esc(s.trustStage)}${s.farmSize ? " • " + esc(s.farmSize) : ""}</small>`
+        : `<button type="button" class="fp-bi-uid" onclick="event.stopPropagation();filterStreamByToken('${esc(s.uid)}')" title="Filter all sessions by this device">${esc(s.uid.slice(0, 16))}</button>
+           <small style="display:block;color:${s.trustColor};font-weight:750;margin-top:2px">${esc(s.trustStage)}${s.farmSize ? " • " + esc(s.farmSize) : ""}</small>`;
+
+      const barCol = s.conviction >= 60 ? "#10b981" : (s.conviction >= 35 ? "#0284c7" : "#94a3b8");
+      const isExp = biStreamState.expandedId === s.id;
+
+      const drawer = isExp ? `<tr>
+        <td colspan="6" class="fp-bi-drawer">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <strong style="color:var(--forest);font-size:.78rem">
+              🔎 Raw Click Sequence (${s.events.length} actions across ${s.spanSec}s • ${esc(s.platform)} • Lang: ${s.lang === "hi" ? "हिंदी" : "EN"} • Device: <code>${esc(s.uid)}</code>${s.partner ? " • Partner: " + esc(s.partner) : ""})
+            </strong>
+            <div style="display:flex;gap:6px">
+              ${s.crops[0] ? `<button type="button" class="btn" style="height:26px;padding:0 9px;font-size:.7rem" onclick="event.stopPropagation();jumpHotspotToRegionalAlert('${esc(s.state)}','${esc(s.district)}','${esc(s.crops[0])}')">🚨 Alert ${esc(s.district)}</button>` : ""}
+              <button type="button" class="btn" style="height:26px;padding:0 9px;font-size:.7rem;color:#991b1b;border-color:#fecaca" onclick="event.stopPropagation();promptIgnoreAdminDevice('${esc(s.uid)}')">🚫 Ignore This Device</button>
+            </div>
+          </div>
+          <div style="display:grid;gap:4px;font-size:.75rem;color:var(--txt-2);padding-left:6px">
+            ${s.events.map((ev, i) => `<div>
+              <code style="color:var(--mut)">${i + 1}. ${fmtShortIstBi(ev.dt)}</code> —
+              <b style="color:var(--forest)">${esc(ev.event)}</b>
+              ${ev.crop ? ` • Crop: <b style="text-transform:capitalize">${esc(ev.crop)}</b>` : ""}
+              ${ev.card ? ` • Card: <code>${esc(ev.card)}</code>` : ""}
+              ${ev.query ? ` • Search: <b style="color:#b45309">"${esc(ev.query)}"</b>` : ""}
+              ${ev.dwellMs ? ` • <span style="color:#059669;font-weight:800">Dwell: ${(ev.dwellMs / 1000).toFixed(1)}s</span>` : ""}
+            </div>`).join("")}
+          </div>
+        </td>
+      </tr>` : "";
+
+      return `<tr class="fp-bi-srow" onclick="toggleBiSessionDrawer('${esc(s.id)}')">
+        <td style="white-space:nowrap" title="${esc(s.lastDt.toString())}">
+          <strong style="color:var(--txt)">${fmtRelTimeBi(s.lastDt)}</strong>
+          <small style="display:block;color:var(--mut);font-size:.7rem">${fmtShortIstBi(s.lastDt)} IST</small>
+        </td>
+        <td>${identityHtml}</td>
+        <td style="white-space:nowrap">
+          <strong>${esc(s.district || "—")}</strong>, <span style="color:var(--mut)">${esc(s.state || "")}</span>
+          <div style="margin-top:2px">${platBadge(s.platform)}</div>
+        </td>
+        <td><div class="fp-bi-trail">${chips}${extraChip}</div></td>
+        <td><span class="pill" style="background:${s.mindset.bg};color:${s.mindset.fg};font-size:.71rem;padding:4px 10px">${esc(s.mindset.label)}</span></td>
+        <td style="white-space:nowrap">
+          <span class="fp-bi-bar"><i style="width:${s.conviction}%;background:${barCol}"></i></span>
+          <strong style="color:var(--txt)">${s.conviction}</strong>
+        </td>
+      </tr>${drawer}`;
+    }).join("");
+
+  } else {
+    if(th){
+      th.innerHTML = `<tr>
+        <th>Time (IST)</th>
+        <th>Event</th>
+        <th>Crop</th>
+        <th>Card / Detail</th>
+        <th>Search Query</th>
+        <th>Region</th>
+        <th>Platform</th>
+        <th>Device</th>
+      </tr>`;
+    }
+    const visRaw = rawFiltered.filter(ev => {
+      if(!q) return true;
+      return `${ev.uid} ${ev.event} ${ev.crop} ${ev.card} ${ev.query} ${ev.district} ${ev.state} ${ev.platform}`.toLowerCase().includes(q);
+    });
+    if(!visRaw.length){
+      tb.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--mut)">No matching raw events.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = visRaw.map(ev => `<tr>
+      <td style="white-space:nowrap;font-size:.74rem">
+        <strong style="color:var(--txt)">${fmtRelTimeBi(ev.dt)}</strong>
+        <small style="display:block;color:var(--mut)">${fmtShortIstBi(ev.dt)}</small>
+      </td>
+      <td><span class="pill web" style="font-weight:800;color:var(--forest)">${esc(ev.event)}</span></td>
+      <td style="text-transform:capitalize;font-weight:700">${esc(ev.crop || "—")}</td>
+      <td>${esc(ev.card || "—")}</td>
+      <td>${ev.query ? `<b style="color:#047857">"${esc(ev.query)}"</b>` : "—"}</td>
+      <td>${esc([ev.district, ev.state].filter(Boolean).join(", "))}</td>
+      <td>${platBadge(ev.platform)}</td>
+      <td><button type="button" class="fp-bi-uid" onclick="filterStreamByToken('${esc(ev.uid)}')">${esc(ev.uid.slice(0, 15))}</button></td>
+    </tr>`).join("");
+  }
+}
+
+function exportSessionsIntelCsv(){
+  const list = biStreamState.lastSessions || [];
+  downloadCsv(
+    `fasal-panna-behavioural-sessions-${new Date().toISOString().slice(0,10)}.csv`,
+    ["Last Active IST","Device UID","Linked Name","Role","Trust Stage","Mindset","Conviction (0-100)","Read Dwell (sec)","Deep Reads (>=12s)","District","State","Platform","Lang","Crops","Search Queries","Exit Screen"],
+    list.map(s => [
+      fmtShortIstBi(s.lastDt), s.uid, s.name, s.role, s.trustStage, s.mindset.label,
+      s.conviction, Math.round(s.totalDwellMs / 1000), s.deepReads,
+      s.district, s.state, s.platform, s.lang, s.crops.join("; "), s.queries.join("; "), s.exitLabel
+    ])
+  );
 }
 
 function downloadCsv(filename, headers, rows){
@@ -2163,10 +2741,17 @@ function loadDemoMode(){
       }
     ],
     recentEvents: [
-      { ts:"2026-12-19 15:10:22", uid:"fp_m4x91a", event:"weather_open", crop:"mustard", card:"", query:"", state:"RJ", district:"Dausa", lang:"hi", platform:"APK / TWA" },
-      { ts:"2026-12-19 15:08:45", uid:"fp_m4z09q", event:"search_query", crop:"wheat", card:"", query:"45s46", state:"RJ", district:"Jaipur", lang:"hi", platform:"Mobile Web" },
-      { ts:"2026-12-19 15:06:12", uid:"fp_m4z09q", event:"card_view", crop:"wheat", card:"wheat_termite", query:"", state:"RJ", district:"Jaipur", lang:"hi", platform:"Mobile Web" },
-      { ts:"2026-12-19 14:52:10", uid:"fp_m4x91a", event:"profile_saved", crop:"mustard", card:"Farmer", query:"", state:"RJ", district:"Dausa", lang:"hi", platform:"APK / TWA" }
+      { ts:"2026-12-23 16:58:10", uid:"fp_m4x91a", event:"share_whatsapp", crop:"mustard", card:"mustard_aphid", query:"", state:"RJ", district:"Dausa", lang:"hi", platform:"APK / TWA" },
+      { ts:"2026-12-23 16:57:42", uid:"fp_m4x91a", event:"weather_open", crop:"mustard", card:"spray_window", query:"", state:"RJ", district:"Dausa", lang:"hi", platform:"APK / TWA" },
+      { ts:"2026-12-23 16:57:08", uid:"fp_m4x91a", event:"card_view", crop:"mustard", card:"mustard_aphid", query:"", state:"RJ", district:"Dausa", lang:"hi", platform:"APK / TWA" },
+      { ts:"2026-12-23 16:56:52", uid:"fp_m4x91a", event:"search_query", crop:"mustard", card:"", query:"माहू चेपा दवा", state:"RJ", district:"Dausa", lang:"hi", platform:"APK / TWA" },
+      { ts:"2026-12-23 16:55:20", uid:"fp_m4z09q", event:"community_open", crop:"wheat", card:"all", query:"", state:"RJ", district:"Jaipur", lang:"hi", platform:"Mobile Web" },
+      { ts:"2026-12-23 16:54:58", uid:"fp_m4z09q", event:"card_view", crop:"wheat", card:"blueprint", query:"", state:"RJ", district:"Jaipur", lang:"hi", platform:"Mobile Web" },
+      { ts:"2026-12-23 16:54:40", uid:"fp_m4z09q", event:"search_query", crop:"wheat", card:"", query:"45s46", state:"RJ", district:"Jaipur", lang:"hi", platform:"Mobile Web" },
+      { ts:"2026-12-23 16:52:15", uid:"fp_m4x82c", event:"mandi_open", crop:"tomato", card:"jaipur_yard", query:"", state:"RJ", district:"Jaipur", lang:"hi", platform:"APK / TWA" },
+      { ts:"2026-12-23 16:51:44", uid:"fp_m4x82c", event:"card_view", crop:"tomato", card:"tomato_blight", query:"", state:"RJ", district:"Jaipur", lang:"hi", platform:"APK / TWA" },
+      { ts:"2026-12-23 16:50:12", uid:"fp_testloop1", event:"app_open", crop:"wheat", card:"blueprint", query:"", state:"RJ", district:"Jaipur", lang:"en", platform:"Mobile Web" },
+      { ts:"2026-12-23 16:50:09", uid:"fp_testloop1", event:"community_open", crop:"mustard", card:"all", query:"", state:"RJ", district:"Jaipur", lang:"en", platform:"Mobile Web" }
     ]
   };
   openDashboardUI();
