@@ -2,11 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://api.deezer.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com https://nominatim.openstreetmap.org https://translate.googleapis.com https://api.mymemory.translated.net https://api.rss2json.com https://api.allorigins.win https://itunes.apple.com https://generativelanguage.googleapis.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com https://view.officeapps.live.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location.href;}catch(e){document.documentElement.style.display="none";}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b2218">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>Fasal Panna Admin v58.0 — Live Users, Agronomy, Leads &amp; 60w News Desk</title>
+<title>Fasal Panna Admin v59.0 — Live Users, Agronomy, Leads &amp; 60w News Desk</title>
 <style>
   :root{
     --forest:#0b2218;
@@ -243,7 +246,7 @@
   .spn-prev-img{width:100%;height:156px;object-fit:cover;display:block;background:#0b2218}
   .spn-prev-body{padding:12px 14px 14px}
 
-  /* v58.0 Fasal Panna Sentinel — Live Ops & AI Debug Agent Styles */
+  /* v59.0 Fasal Panna Sentinel — Live Ops & AI Debug Agent Styles */
   .agt-hero{
     background:linear-gradient(135deg,#071a12 0%,#0f2f21 55%,#134e3a 100%);
     color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:16px;
@@ -1489,7 +1492,7 @@
     <div class="agt-hero">
       <div class="agt-hero-top">
         <div>
-          <span style="display:inline-block;background:rgba(16,185,129,.22);border:1px solid rgba(110,231,183,.4);color:#a7f3d0;font-size:.67rem;font-weight:850;padding:2px 9px;border-radius:999px;text-transform:uppercase;margin-bottom:6px">🤖 Autonomous SRE &amp; Real-Time Debug Co-Pilot • v58.0</span>
+          <span style="display:inline-block;background:rgba(16,185,129,.22);border:1px solid rgba(110,231,183,.4);color:#a7f3d0;font-size:.67rem;font-weight:850;padding:2px 9px;border-radius:999px;text-transform:uppercase;margin-bottom:6px">🤖 Autonomous SRE &amp; Real-Time Debug Co-Pilot • v59.0</span>
           <h2 style="font-size:1.22rem;font-weight:900;letter-spacing:-.2px">Fasal Panna Sentinel — Live Operations &amp; Self-Healing Agent</h2>
           <p style="font-size:.79rem;color:#cbd5e1;margin-top:3px" id="agtSubStatus">Continuously auditing fasalpanna.in, Apps Script Multi-Chunk Cache, Supabase Storage/Realtime &amp; Farmer WebViews.</p>
         </div>
@@ -1624,7 +1627,7 @@ async function autoDetectConfiguredEndpoint(){
 
   if(!savedUrl){
     try {
-      const res = await fetch("./fp-core.js?v=58.0", { cache: "no-store" });
+      const res = await fetch("./fp-core.js?v=59.0", { cache: "no-store" });
       if(res.ok){
         const txt = await res.text();
         const m = txt.match(/analyticsEndpoint\s*:\s*["'](https:\/\/script\.google\.com\/[^"']+)["']/);
@@ -4163,19 +4166,26 @@ function renderSponsorsAdminDesk() {
 }
 
 /* =========================================================================
-   FASAL PANNA SENTINEL v58.0 — REAL-TIME AUTONOMOUS OPS & AI DEBUG AGENT
+   FASAL PANNA SENTINEL v59.0 — REAL-TIME AUTONOMOUS OPS & AI DEBUG AGENT
    ========================================================================= */
 const SENTINEL_GEMINI_KEY_LS = "fp_sentinel_gemini_key_v52";
 const COMPLETE_SUPABASE_SQL_V52 = `-- Run once in Supabase -> SQL Editor -> New Query (Storage + Messenger + Social Graph + Ops Sentinel):
-insert into storage.buckets (id, name, public, file_size_limit)
-values ('fasal-media', 'fasal-media', true, 52428800)
-on conflict (id) do update set public = true, file_size_limit = 52428800;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'fasal-media', 'fasal-media', true, 50331648,
+  array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','audio/webm','audio/mpeg','audio/mp4','audio/ogg','application/pdf']
+)
+on conflict (id) do update set
+  public = true,
+  file_size_limit = 50331648,
+  allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','audio/webm','audio/mpeg','audio/mp4','audio/ogg','application/pdf'];
 
 drop policy if exists "fasal_media_public_read" on storage.objects;
 create policy "fasal_media_public_read" on storage.objects for select to public using (bucket_id = 'fasal-media');
 
 drop policy if exists "fasal_media_public_insert" on storage.objects;
-create policy "fasal_media_public_insert" on storage.objects for insert to public with check (bucket_id = 'fasal-media');
+create policy "fasal_media_public_insert" on storage.objects for insert to public
+  with check (bucket_id = 'fasal-media' and (storage.foldername(name))[1] in ('posts','reels','chat','avatars','_health'));
 
 create table if not exists public.fp_direct_messages (
   id text primary key,
@@ -4200,7 +4210,7 @@ drop policy if exists "fp_dm_public_select" on public.fp_direct_messages;
 drop policy if exists "fp_dm_public_insert" on public.fp_direct_messages;
 drop policy if exists "fp_dm_public_update" on public.fp_direct_messages;
 create policy "fp_dm_public_select" on public.fp_direct_messages for select to public using (true);
-create policy "fp_dm_public_insert" on public.fp_direct_messages for insert to public with check (length(from_handle) >= 2 and length(to_handle) >= 2);
+create policy "fp_dm_public_insert" on public.fp_direct_messages for insert to public with check (length(id) between 3 and 64 and length(from_handle) between 2 and 32 and length(to_handle) between 2 and 32 and length(body) <= 46000);
 create policy "fp_dm_public_update" on public.fp_direct_messages for update to public using (true) with check (length(from_handle) >= 2);
 
 create table if not exists public.fp_social_follows (
@@ -4238,8 +4248,7 @@ drop policy if exists "fp_ops_public_select" on public.fp_ops_telemetry;
 drop policy if exists "fp_ops_public_insert" on public.fp_ops_telemetry;
 drop policy if exists "fp_ops_public_delete" on public.fp_ops_telemetry;
 create policy "fp_ops_public_select" on public.fp_ops_telemetry for select to public using (true);
-create policy "fp_ops_public_insert" on public.fp_ops_telemetry for insert to public with check (length(kind) >= 2);
-create policy "fp_ops_public_delete" on public.fp_ops_telemetry for delete to public using (true);
+create policy "fp_ops_public_insert" on public.fp_ops_telemetry for insert to public with check (length(kind) between 2 and 64 and length(message) <= 600);
 
 create table if not exists public.fp_post_likes (
   post_id text not null,
@@ -4282,7 +4291,12 @@ create table if not exists public.fp_post_views (
 create index if not exists idx_fp_post_views_post on public.fp_post_views (post_id, last_viewed_at desc);
 alter table public.fp_post_views enable row level security;
 drop policy if exists "fp_views_public_rw" on public.fp_post_views;
-create policy "fp_views_public_rw" on public.fp_post_views for all to public using (true) with check (true);
+drop policy if exists "fp_views_select" on public.fp_post_views;
+drop policy if exists "fp_views_insert" on public.fp_post_views;
+drop policy if exists "fp_views_update" on public.fp_post_views;
+create policy "fp_views_select" on public.fp_post_views for select to public using (true);
+create policy "fp_views_insert" on public.fp_post_views for insert to public with check (length(post_id) between 2 and 64 and length(viewer_key) between 2 and 64);
+create policy "fp_views_update" on public.fp_post_views for update to public using (true) with check (length(post_id) between 2 and 64 and length(viewer_key) between 2 and 64);
 
 do $$
 begin
@@ -4439,7 +4453,7 @@ function renderLiveClientsRadar() {
       <td><strong>${esc(c.platform || "Web")}</strong><small style="display:block;color:var(--mut)">${esc(c.handleHint || "guest")}</small></td>
       <td>${esc(vMap[c.vertical] || c.vertical || "vad")}</td>
       <td>📍 ${esc(c.district || "India")} • 🌱 ${esc(c.crop || "wheat")}</td>
-      <td><span class="pill apk">${esc(c.version || "v58.0")}</span></td>
+      <td><span class="pill apk">${esc(c.version || "v59.0")}</span></td>
       <td>${errOk ? '<span class="pill apk">🟢 Clean</span>' : `<span class="pill pin" title="${esc(c.lastError || "")}">⚠️ ${c.errorsCount} err</span>`}</td>
     </tr>`;
   }).join("");
@@ -4525,7 +4539,7 @@ async function runFullSentinelAudit(manualTrigger) {
     let deductions = 0;
 
     /* PROBE 1: Production Frontend & SW Asset Sync (Works on both fasalpanna.in/admin.html AND admin.fasalpanna.in!) */
-    let p1Status = "ok", p1Detail = "Frontend shell & Service Worker v58.0 reachable.", p1Ms = 0;
+    let p1Status = "ok", p1Detail = "Frontend shell & Service Worker v59.0 reachable.", p1Ms = 0;
     try {
       const t0 = performance.now();
       let r = await fetch("./sw.js?_t=" + Date.now(), { cache: "no-store" }).catch(() => null);
@@ -4559,7 +4573,7 @@ async function runFullSentinelAudit(manualTrigger) {
           const j = await gRes.json();
           if (j && j.caches) {
             opsSnap = j;
-            const bVer = j.version || "v58.0";
+            const bVer = j.version || "v59.0";
             const feedWarm = j.caches.vsFeedWarm;
             const newsWarm = j.caches.liveNewsWarm;
             if (!feedWarm || gasMs > 4200) {
@@ -4570,7 +4584,7 @@ async function runFullSentinelAudit(manualTrigger) {
             }
           } else {
             p2Status = "warn"; deductions += 12;
-            p2Detail = `Apps Script is on ${j?.version || "older version"} (${gasMs}ms) -> Deploy Code-v58.0-AppsScript.js as New Version.`;
+            p2Detail = `Apps Script is on ${j?.version || "older version"} (${gasMs}ms) -> Deploy Code-v59.0-AppsScript.js as New Version.`;
           }
         } else {
           p2Status = "crit"; deductions += 25;
@@ -4779,7 +4793,7 @@ async function executeSentinelServerHeal(silentAuto) {
       appendSentinelChat("bot", `✅ **Auto-Heal Complete (${res.healedAt}):** ${notes}`);
       runFullSentinelAudit(false);
     } else {
-      appendSentinelChat("bot", `⚠️ Server returned: ${(res && res.error) || "Deploy Code-v58.0-AppsScript.js first to enable ops_auto_heal."}`);
+      appendSentinelChat("bot", `⚠️ Server returned: ${(res && res.error) || "Deploy Code-v59.0-AppsScript.js first to enable ops_auto_heal."}`);
     }
   } catch (e) {
     appendSentinelChat("bot", "⚠️ Auto-heal request timed out.");
@@ -4958,7 +4972,7 @@ function generateDeterministicSentinelReply(prompt) {
   }
 
   if (!warnProbes.length) {
-    return `🟢 **All 8 Stack Probes Healthy (Score: ${ctx.healthScore}%):**\n• ${ctx.liveWebSocketTabsOnline} live client tab(s) on multiplexed WebSocket\n• Apps Script v58.0 caches warm, Supabase tables verified, and 0 open UGC reports.\n• Enable **⏰ 24/7 Cloud Watchdog** above if not already active so background cache warming runs unattended every 30 minutes.`;
+    return `🟢 **All 8 Stack Probes Healthy (Score: ${ctx.healthScore}%):**\n• ${ctx.liveWebSocketTabsOnline} live client tab(s) on multiplexed WebSocket\n• Apps Script v59.0 caches warm, Supabase tables verified, and 0 open UGC reports.\n• Enable **⏰ 24/7 Cloud Watchdog** above if not already active so background cache warming runs unattended every 30 minutes.`;
   }
   return `🔍 **Stack Health: ${ctx.healthScore}% (${warnProbes.length} item(s) need attention):**\n\n` +
     warnProbes.map(p => `• **${p.title} [${p.status.toUpperCase()}]:** ${p.detail}`).join("\n") +
@@ -4990,7 +5004,7 @@ async function submitSentinelChat() {
     if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
     try {
       const snap = JSON.stringify(buildLiveTelemetryContextSummary());
-      const sysPrompt = "You are Fasal Panna Sentinel v58.0, the embedded SRE, Debugging & Agronomy Operations Agent for fasalpanna.in (hosted on GitHub Pages + Netlify Admin + Supabase Storage/Realtime/Postgres + Google Apps Script 12-tab Sheets backend). Be concise, concrete, and actionable. Reference exact numbers, probe statuses, and error messages from this live JSON snapshot:\n" + snap;
+      const sysPrompt = "You are Fasal Panna Sentinel v59.0, the embedded SRE, Debugging & Agronomy Operations Agent for fasalpanna.in (hosted on GitHub Pages + Netlify Admin + Supabase Storage/Realtime/Postgres + Google Apps Script 12-tab Sheets backend). Be concise, concrete, and actionable. Reference exact numbers, probe statuses, and error messages from this live JSON snapshot:\n" + snap;
       const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gemKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -5024,7 +5038,7 @@ function onAdminDashboardSyncedV52(summaryData) {
   syncGeminiModeLabel();
   const log = document.getElementById("agtChatLog");
   if (log && !log.children.length) {
-    appendSentinelChat("bot", "👋 **Namaste Shubham! Sentinel v58.0 is online.** I monitor fasalpanna.in's 8 stack probes, live connected farmer WebSockets, JS/API anomalies, 1GB Supabase media quota, and Google Sheets caches in real time. Tap any chip below or ask a question!");
+    appendSentinelChat("bot", "👋 **Namaste Shubham! Sentinel v59.0 is online.** I monitor fasalpanna.in's 8 stack probes, live connected farmer WebSockets, JS/API anomalies, 1GB Supabase media quota, and Google Sheets caches in real time. Tap any chip below or ask a question!");
   }
   runFullSentinelAudit(false);
   toggleSentinelAutopilotLoop();
