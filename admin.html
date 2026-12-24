@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b2218">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>Fasal Panna Admin v65.0 — Live Users, Agronomy, 200MB Cloud Media &amp; 60w News Desk</title>
+<title>Fasal Panna Admin v65.1 — Live Users, Agronomy, 200MB Cloud Media &amp; 60w News Desk</title>
 <style>
   :root{
     --forest:#0b2218;
@@ -338,7 +338,7 @@
   <div class="brand">
     <div class="brand-ico">FP</div>
     <div>
-      <h1>Fasal Panna • Admin Console <span style="font-size:.68rem;background:#059669;padding:2px 7px;border-radius:999px;vertical-align:middle">v65.0</span></h1>
+      <h1>Fasal Panna • Admin Console <span style="font-size:.68rem;background:#059669;padding:2px 7px;border-radius:999px;vertical-align:middle">v65.1</span></h1>
       <small id="statusSub">Private Visitor Analytics, Agronomy Demand &amp; Farmer/Dealer CRM</small>
     </div>
   </div>
@@ -1397,7 +1397,7 @@
       </div>
 
       <!-- Connection Row -->
-      <div style="display:grid;grid-template-columns:1.3fr 1.5fr 0.7fr auto;gap:8px;align-items:end;flex-wrap:wrap">
+      <div style="display:grid;grid-template-columns:1.25fr 1.4fr 0.65fr 0.75fr auto;gap:8px;align-items:end;flex-wrap:wrap">
         <div>
           <label style="font-size:.68rem;font-weight:800;color:#064e3b;display:block;margin-bottom:3px">Supabase Project URL</label>
           <input type="url" class="f-inp" id="admSbUrl" placeholder="https://xxxx.supabase.co" style="height:36px">
@@ -1410,6 +1410,14 @@
           <label style="font-size:.68rem;font-weight:800;color:#064e3b;display:block;margin-bottom:3px">Bucket</label>
           <input type="text" class="f-inp" id="admSbBucket" value="fasal-media" style="height:36px">
         </div>
+        <div>
+          <label style="font-size:.68rem;font-weight:800;color:#064e3b;display:block;margin-bottom:3px">Plan Quota</label>
+          <select class="f-inp" id="admSbTierSel" style="height:36px;padding:0 8px" onchange="onInlineSbTierChange(this.value)">
+            <option value="auto">Auto (RPC)</option>
+            <option value="free">Free • 1 GB (50MB file)</option>
+            <option value="pro">Pro • 100 GB (200MB file)</option>
+          </select>
+        </div>
         <button class="btn pri" type="button" id="admSbSaveBtn" style="height:36px" onclick="saveAdminSupabaseMediaCfg()">☁️ Save Globally</button>
       </div>
       <div id="admSbMsg" style="font-size:.73rem;font-weight:800;color:#065f46;margin-top:6px"></div>
@@ -1417,7 +1425,7 @@
       <!-- Live 1 GB Meter & Folder Breakdown -->
       <div id="sbQuotaMeterWrap" style="margin-top:12px;padding-top:12px;border-top:1px solid #bbf7d0">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
-          <strong style="font-size:.82rem;color:#064e3b" id="sbQuotaHeadline">📦 Storage Meter: Tap "Scan Live 1 GB Usage" to inspect folders</strong>
+          <strong style="font-size:.82rem;color:#064e3b" id="sbQuotaHeadline">📦 Storage Meter: Tap "Quick Scan" or "Full 200MB Media Monitor" to inspect folders</strong>
           <span class="pill apk" id="sbQuotaCapHint">Free Tier Quota: 1,024 MB (1 GB)</span>
         </div>
         <div class="quota-track"><div class="quota-fill" id="sbQuotaBarFill" style="width:0%"></div></div>
@@ -3854,20 +3862,55 @@ async function listSupabaseFolderBrowser(sbUrl, pubKey, bucket, folder) {
     }));
 }
 
+function resolveSelectedPlanQuotaMb(fileSizeLimitBytes, usedMb) {
+  let tier = "auto";
+  try {
+    const sel = document.getElementById("admSbTierSel");
+    const saved = JSON.parse(localStorage.getItem("fp_admin_media_cfg_v65") || "{}") || {};
+    tier = (sel && sel.value) || saved.planTier || "auto";
+    if (sel && saved.planTier && sel.value !== saved.planTier && !window._admTierSyncedOnce) {
+      sel.value = saved.planTier;
+      tier = saved.planTier;
+    }
+    window._admTierSyncedOnce = true;
+  } catch (e) {}
+  if (tier === "pro") return 102400; // 100 GB
+  if (tier === "free") return 1024;  // 1 GB
+  if (Number(fileSizeLimitBytes || 0) > 52428800 || Number(usedMb || 0) > 1024) return 102400;
+  return 1024;
+}
+
+function onInlineSbTierChange(newTier) {
+  try {
+    const prev = JSON.parse(localStorage.getItem("fp_admin_media_cfg_v65") || "{}") || {};
+    prev.planTier = newTier || "auto";
+    localStorage.setItem("fp_admin_media_cfg_v65", JSON.stringify(prev));
+    if (window.FPAdminMediaMonitor && window.FPAdminMediaMonitor.getState) {
+      window.FPAdminMediaMonitor.getState().planTier = prev.planTier;
+    }
+  } catch (e) {}
+  scanSupabaseStorageQuota(true);
+  syncEmbeddedMediaMonitorV65(true);
+}
+
 function renderSupabaseQuotaResult(scan) {
   if (!scan) return;
   const usedMb = Number(scan.usedMb || 0);
-  const quotaMb = Number(scan.quotaMb || 1024);
-  const pct = Math.min(100, Number(scan.pctUsed || ((usedMb / quotaMb) * 100)));
+  const quotaMb = resolveSelectedPlanQuotaMb(scan.fileSizeLimitBytes, usedMb);
+  const pct = Math.min(100, (usedMb / Math.max(1, quotaMb)) * 100);
   const remMb = Math.max(0, quotaMb - usedMb);
+  const isPro = quotaMb > 2048;
   const estPhotos = Math.floor((remMb * 1024) / 210);
-  const estReels  = Math.floor(remMb / 14);
+  const estReels  = Math.floor(remMb / (isPro ? 45 : 14));
+  const quotaDisp = isPro ? `${(quotaMb / 1024).toFixed(0)} GB (${quotaMb.toLocaleString("en-IN")} MB)` : `${quotaMb.toLocaleString("en-IN")} MB (1 GB)`;
+  const remDisp   = remMb >= 2048 ? `${(remMb / 1024).toFixed(2)} GB` : `${remMb.toFixed(1)} MB`;
+  const limTag    = scan.fileSizeLimitBytes ? ` • Max File: ${Math.round(scan.fileSizeLimitBytes / 1048576)} MB` : "";
 
   const headEl = document.getElementById("sbQuotaHeadline");
   const hintEl = document.getElementById("sbQuotaCapHint");
   const barEl  = document.getElementById("sbQuotaBarFill");
-  if (headEl) headEl.textContent = `📦 Used: ${usedMb.toFixed(2)} MB / ${quotaMb} MB (${pct.toFixed(1)}%) • ${scan.totalFiles || 0} Files`;
-  if (hintEl) hintEl.textContent = `Remaining: ${remMb.toFixed(1)} MB (~${estPhotos.toLocaleString("en-IN")} HD Photos or ~${estReels} Reels)`;
+  if (headEl) headEl.textContent = `📦 Used: ${usedMb.toFixed(2)} MB / ${quotaDisp} (${pct.toFixed(2)}%) • ${scan.totalFiles || 0} Files${limTag}`;
+  if (hintEl) hintEl.textContent = `${isPro ? "🚀 Pro Plan" : "🌱 Free Tier"} • Remaining: ${remDisp} (~${estReels.toLocaleString("en-IN")} HD Reels or ~${estPhotos.toLocaleString("en-IN")} Photos)`;
   if (barEl) {
     barEl.style.width = Math.max(pct > 0 ? 1.5 : 0, pct) + "%";
     barEl.className = "quota-fill" + (pct >= 88 ? " crit" : (pct >= 70 ? " warn" : ""));
@@ -3963,18 +4006,38 @@ async function scanSupabaseStorageQuota(silent) {
       totalBytes += fBytes;
       allFiles = allFiles.concat(items);
     });
-    allFiles.sort((a, b) => b.sizeBytes - a.sizeBytes);
-    renderSupabaseQuotaResult({
+    let rpcLimitBytes = 0;
+    try {
+      const hdrs = { apikey: pubKey, "Content-Type": "application/json" };
+      if (String(pubKey).startsWith("eyJ")) hdrs.Authorization = "Bearer " + pubKey;
+      const rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/fp_get_media_storage_report`, {
+        method: "POST",
+        headers: hdrs,
+        body: JSON.stringify({ p_bucket: bucket })
+      });
+      if (rpcRes.ok) {
+        const rj = await rpcRes.json();
+        if (rj && rj.file_size_limit) rpcLimitBytes = Number(rj.file_size_limit) || 0;
+      }
+    } catch (eRpc) {}
+
+    const usedMbCalc = Number((totalBytes / 1048576).toFixed(2));
+    const effQuotaMb = resolveSelectedPlanQuotaMb(rpcLimitBytes, usedMbCalc);
+    const scanObj = {
       bucket: bucket,
+      fileSizeLimitBytes: rpcLimitBytes,
       publicBaseUrl: `${sbUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}`,
       totalFiles: allFiles.length,
       totalBytes: totalBytes,
-      usedMb: Number((totalBytes / 1048576).toFixed(2)),
-      quotaMb: 1024,
-      pctUsed: Number(((totalBytes / 1073741824) * 100).toFixed(2)),
+      usedMb: usedMbCalc,
+      quotaMb: effQuotaMb,
+      pctUsed: Number(((usedMbCalc / Math.max(1, effQuotaMb)) * 100).toFixed(2)),
       breakdown: breakdown,
       topFiles: allFiles.slice(0, 25)
-    });
+    };
+    sentinelState.storageScan = scanObj;
+    allFiles.sort((a, b) => b.sizeBytes - a.sizeBytes);
+    renderSupabaseQuotaResult(scanObj);
   } catch (browserErr) {
     const { gasUrl, key } = getAdminGasCreds();
     if (gasUrl && key) {
@@ -3984,7 +4047,7 @@ async function scanSupabaseStorageQuota(silent) {
       } catch (e2) {}
     }
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = "📊 Scan Live 1 GB Usage"; }
+    if (btn) { btn.disabled = false; btn.textContent = "📊 Quick Scan"; }
   }
 }
 
@@ -5306,28 +5369,29 @@ async function runFullSentinelAudit(manualTrigger) {
         : "⏰ Enable 24/7 Cloud Watchdog (30m)";
     }
 
-    /* PROBE 3: Supabase Storage 1GB Quota */
+    /* PROBE 3: Supabase Storage Cloud Quota (Free 1GB / Pro 100GB & 200MB File Cap) */
     const sbCfg = getAdminSbCfg();
-    let p3Status = "ok", p3Detail = "", p3Foot = "1,024 MB Free Tier";
+    let p3Status = "ok", p3Detail = "", p3Foot = "Supabase Cloud Storage";
     if (!sbCfg) {
       p3Status = "warn"; deductions += 10;
-      p3Detail = "Supabase Storage URL/Key not saved yet -> Configure in Community & 1GB Cloud tab.";
+      p3Detail = "Supabase Storage URL/Key not saved yet -> Configure in Community or 200MB Media Monitor tab.";
     } else if (sentinelState.storageScan) {
       const sc = sentinelState.storageScan;
-      p3Status = sc.pctUsed >= 90 ? "crit" : (sc.pctUsed >= 75 ? "warn" : "ok");
+      const qMb = resolveSelectedPlanQuotaMb(sc.fileSizeLimitBytes, sc.usedMb);
+      const qLbl = qMb > 2048 ? `${(qMb / 1024).toFixed(0)} GB Pro` : "1,024 MB Free";
+      const pctNow = Number(((Number(sc.usedMb || 0) / Math.max(1, qMb)) * 100).toFixed(2));
+      p3Status = pctNow >= 90 ? "crit" : (pctNow >= 75 ? "warn" : "ok");
       if (p3Status === "crit") deductions += 20; else if (p3Status === "warn") deductions += 10;
-      p3Detail = `Using ${sc.usedMb} MB / 1024 MB (${sc.pctUsed}%) across ${sc.totalFiles} HD files.`;
+      p3Detail = `Using ${sc.usedMb} MB / ${qLbl} (${pctNow}%) across ${sc.totalFiles} HD files.`;
       p3Foot = `Bucket: ${sc.bucket}`;
     } else {
       p3Detail = `Connected to ${sbCfg.url.replace("https://", "")} (${sbCfg.bucket || "fasal-media"}).`;
       if (!isDemo && creds.key && !window._sentinelTriggeredSbScan) {
         window._sentinelTriggeredSbScan = true;
-        callGasApi(creds.url, { action: "supabase_storage_scan", key: creds.key }, 16000).then(r => {
-          if (r && r.ok) { sentinelState.storageScan = r; runFullSentinelAudit(false); }
-        }).catch(() => {});
+        scanSupabaseStorageQuota(true).then(() => runFullSentinelAudit(false)).catch(() => {});
       }
     }
-    probes.push({ title: "3. Supabase 1GB HD Storage", status: p3Status, detail: p3Detail, foot: p3Foot });
+    probes.push({ title: "3. Supabase HD Media Storage", status: p3Status, detail: p3Detail, foot: p3Foot });
 
     /* PROBE 4: Supabase Realtime WebSocket Mesh */
     let p4Status = "ok", p4Detail = "";
@@ -5992,6 +6056,6 @@ function onAdminDashboardSyncedV52(summaryData) {
   setTimeout(mountAdminV61Ui, 250);
 })();
 </script>
-<script defer src="./fp-admin-media-monitor.js?v=65.0"></script>
+<script defer src="./fp-admin-media-monitor.js?v=65.1"></script>
 </body>
 </html>
