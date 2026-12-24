@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://api.deezer.com; connect-src 'self' https://fasalpanna.in https://script.google.com https://script.googleusercontent.com https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com https://nominatim.openstreetmap.org https://translate.googleapis.com https://api.mymemory.translated.net https://api.rss2json.com https://api.allorigins.win https://itunes.apple.com https://generativelanguage.googleapis.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com https://view.officeapps.live.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://api.deezer.com; connect-src 'self' https://fasalpanna.in https://script.google.com https://script.googleusercontent.com https://*.supabase.co https://*.storage.supabase.co wss://*.supabase.co https://api.open-meteo.com https://nominatim.openstreetmap.org https://translate.googleapis.com https://api.mymemory.translated.net https://api.rss2json.com https://api.allorigins.win https://itunes.apple.com https://generativelanguage.googleapis.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com https://view.officeapps.live.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href;}catch(e){document.documentElement.style.display="none";}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b2218">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>Fasal Panna Admin v62.1 — Live Users, Agronomy, Leads &amp; 60w News Desk</title>
+<title>Fasal Panna Admin v65.0 — Live Users, Agronomy, 200MB Cloud Media &amp; 60w News Desk</title>
 <style>
   :root{
     --forest:#0b2218;
@@ -338,11 +338,12 @@
   <div class="brand">
     <div class="brand-ico">FP</div>
     <div>
-      <h1>Fasal Panna • Admin Console <span style="font-size:.68rem;background:#059669;padding:2px 7px;border-radius:999px;vertical-align:middle">v62.1</span></h1>
+      <h1>Fasal Panna • Admin Console <span style="font-size:.68rem;background:#059669;padding:2px 7px;border-radius:999px;vertical-align:middle">v65.0</span></h1>
       <small id="statusSub">Private Visitor Analytics, Agronomy Demand &amp; Farmer/Dealer CRM</small>
     </div>
   </div>
   <div class="top-actions" id="topControls" style="display:none">
+    <button type="button" class="btn ghost" id="mediaQuotaTopPill" onclick="openMediaMonitorTab()" style="border-color:rgba(167,243,208,.45);background:rgba(5,150,105,.22)">☁️ <span id="mediaQuotaTopLbl">Media Quota</span></button>
     <button type="button" class="btn ghost" id="sentinelTopPill" onclick="openSentinelAgentTab()" style="border-color:rgba(52,211,153,.5);background:rgba(16,185,129,.2)">🤖 <span id="sentinelTopLbl">Sentinel: 100%</span></button>
     <select class="sel-top" id="daysSel" onchange="loadAdminData()">
       <option value="14">Last 14 Days</option>
@@ -407,7 +408,8 @@
     <button class="ntab" onclick="switchTab('alerts', this)">🚨 Regional Alerts (<span id="tabAlertCnt">0</span>)</button>
     <button class="ntab" onclick="switchTab('sponsors', this)">💼 Sponsors &amp; Ads (<span id="tabSponsorCnt">0</span>)</button>
     <button class="ntab" onclick="switchTab('news', this)">📰 60w News Desk (<span id="tabNewsCnt">0</span>)</button>
-    <button class="ntab" onclick="switchTab('vadsambad', this)">🌐 Community &amp; 1GB Cloud (<span id="tabVsCnt">0</span>)</button>
+    <button class="ntab" onclick="switchTab('vadsambad', this)">🌐 Community &amp; UGC (<span id="tabVsCnt">0</span>)</button>
+    <button class="ntab" id="ntabMediaBtn" onclick="switchTab('media', this)">☁️ 200MB Media Monitor (<span id="tabMediaCnt">LIVE</span>)</button>
     <button class="ntab" onclick="switchTab('stream', this)">⚡ Live Activity Stream</button>
     <button class="ntab" id="ntabAgentBtn" onclick="switchTab('agent', this)">🤖 Live Ops Agent (<span id="tabAgentScore">LIVE</span>)</button>
   </div>
@@ -1383,11 +1385,12 @@
     <div class="panel" style="margin-bottom:16px;border-color:#a7f3d0;background:linear-gradient(135deg,#ecfdf5,#ffffff)">
       <div class="panel-hdr" style="margin-bottom:8px">
         <div>
-          <h3 style="color:#064e3b">☁️ Supabase 1 GB Storage Health &amp; Media Lifecycle Desk (`fasal-media`)</h3>
+          <h3 style="color:#064e3b">☁️ Supabase Cloud Storage Health &amp; Media Lifecycle Desk (`fasal-media` • 200 MB Pro Ready)</h3>
           <small style="color:#047857">Monitor real-time MB used across Video Reels, Chat Media, Feed Photos &amp; DPs, and prune old unpinned chat files in 1 click.</small>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn pri" type="button" id="sbScanQuotaBtn" onclick="scanSupabaseStorageQuota()">📊 Scan Live 1 GB Usage</button>
+          <button class="btn pri" type="button" onclick="openMediaMonitorTab()">☁️ Full 200MB Media Monitor →</button>
+          <button class="btn" type="button" id="sbScanQuotaBtn" onclick="scanSupabaseStorageQuota()">📊 Quick Scan</button>
           <button class="btn" type="button" onclick="openSupabaseBucketDashboard()">↗ Open Supabase Bucket</button>
           <button class="btn" type="button" onclick="copyAdminSupabaseSql()">📋 Copy Bucket SQL</button>
         </div>
@@ -1678,6 +1681,11 @@
       </div>
     </div>
   </div>
+
+  <!-- TAB 12: SUPABASE CLOUD MEDIA & 200 MB PRO QUOTA MONITOR -->
+  <div class="tab-pane" id="pane-media">
+    <div id="fpAdminMediaMonitorHost"></div>
+  </div>
 </section>
 
 <script>
@@ -1869,14 +1877,73 @@ function openDashboardUI(){
   renderDashboard(activeSummary);
 }
 
+function openMediaMonitorTab(){
+  const btn = document.getElementById("ntabMediaBtn");
+  if (btn) switchTab("media", btn);
+}
+
+function syncEmbeddedMediaMonitorV65(triggerRefresh){
+  try {
+    const gasUrl = (document.getElementById("gasUrlInp")?.value || localStorage.getItem(LS_URL_KEY) || DEFAULT_GAS_URL).trim();
+    const key = (document.getElementById("passInp")?.value || sessionStorage.getItem(LS_PASS_KEY) || localStorage.getItem(LS_PASS_KEY) || "").trim();
+    const sbCfg = (activeSummary && activeSummary.supabaseConfig) || {};
+    const sbUrl = String(document.getElementById("admSbUrl")?.value || sbCfg.url || "").trim().replace(/\/+$/, "");
+    const anonKey = String(document.getElementById("admSbKey")?.value || sbCfg.anonKey || "").trim();
+    const bucket = String(document.getElementById("admSbBucket")?.value || sbCfg.bucket || "fasal-media").trim() || "fasal-media";
+
+    if (key) sessionStorage.setItem("fp_admin_passkey", key);
+    if (sbUrl && anonKey) {
+      localStorage.setItem("fp_supabase_cfg_v42", JSON.stringify({ url: sbUrl, anonKey: anonKey, bucket: bucket }));
+      const prevAdm = JSON.parse(localStorage.getItem("fp_admin_media_cfg_v65") || "{}") || {};
+      localStorage.setItem("fp_admin_media_cfg_v65", JSON.stringify({
+        sbUrl: sbUrl,
+        anonKey: anonKey,
+        bucket: bucket,
+        gasUrl: gasUrl,
+        planTier: prevAdm.planTier || "auto"
+      }));
+    }
+
+    if (window.FPAdminMediaMonitor && typeof window.FPAdminMediaMonitor.getState === "function") {
+      const st = window.FPAdminMediaMonitor.getState();
+      if (gasUrl) st.gasUrl = gasUrl;
+      if (key) st.adminKey = key;
+      if (sbUrl) st.sbUrl = sbUrl;
+      if (anonKey) st.anonKey = anonKey;
+      if (bucket) st.bucket = bucket;
+      if (triggerRefresh && typeof window.FPAdminMediaMonitor.refresh === "function") {
+        window.FPAdminMediaMonitor.refresh().then(updateTopMediaBadgesFromMonitor).catch(() => {});
+      } else {
+        updateTopMediaBadgesFromMonitor();
+      }
+    }
+  } catch (e) {}
+}
+
+function updateTopMediaBadgesFromMonitor(){
+  try {
+    const rep = window.FPAdminMediaMonitor?.getState?.()?.report;
+    if (!rep || typeof rep.total_bytes !== "number") return;
+    const b = Number(rep.total_bytes || 0);
+    const human = b >= 1073741824 ? (b / 1073741824).toFixed(2) + " GB" : (b / 1048576).toFixed(1) + " MB";
+    const tabCnt = document.getElementById("tabMediaCnt");
+    const topLbl = document.getElementById("mediaQuotaTopLbl");
+    if (tabCnt) tabCnt.textContent = human;
+    if (topLbl) topLbl.textContent = "Media: " + human;
+  } catch (e) {}
+}
+
 function switchTab(name, btnEl){
   document.querySelectorAll(".ntab").forEach(b => b.classList.remove("on"));
-  btnEl.classList.add("on");
+  if (btnEl) btnEl.classList.add("on");
   document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("on"));
   document.getElementById("pane-" + name)?.classList.add("on");
   if (name === "vadsambad" && !window._sbScannedOnce) {
     window._sbScannedOnce = true;
     setTimeout(() => scanSupabaseStorageQuota(true), 180);
+  }
+  if (name === "media") {
+    syncEmbeddedMediaMonitorV65(true);
   }
   if (name === "agent" && typeof runFullSentinelAudit === "function") {
     runFullSentinelAudit(false);
@@ -1972,6 +2039,8 @@ function renderDashboard(d){
   renderAlertsAdminDesk();
   renderSponsorsAdminDesk();
   refreshSupabaseSecretBadge();
+  syncEmbeddedMediaMonitorV65(!window._fpMediaBootSynced);
+  window._fpMediaBootSynced = true;
   if (typeof onAdminDashboardSyncedV52 === "function") onAdminDashboardSyncedV52(d);
 }
 
@@ -3184,8 +3253,8 @@ async function runVsModAction(modAction, targetId){
 autoDetectConfiguredEndpoint();
 
 async function copyAdminSupabaseSql(){
-  const sql = "insert into storage.buckets (id, name, public, file_size_limit) values ('fasal-media', 'fasal-media', true, 52428800) on conflict (id) do update set public = true, file_size_limit = 52428800;\ndrop policy if exists \"fasal_media_public_read\" on storage.objects;\ncreate policy \"fasal_media_public_read\" on storage.objects for select to public using (bucket_id = 'fasal-media');\ndrop policy if exists \"fasal_media_public_insert\" on storage.objects;\ncreate policy \"fasal_media_public_insert\" on storage.objects for insert to public with check (bucket_id = 'fasal-media');";
-  try { await navigator.clipboard.writeText(sql); alert("Copied Supabase Bucket SQL! Run it once in Supabase -> SQL Editor."); } catch(e){}
+  const sql = "insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('fasal-media', 'fasal-media', true, 209715200, null) on conflict (id) do update set public = true, file_size_limit = 209715200, allowed_mime_types = null;\ndrop policy if exists \"fasal_media_public_read\" on storage.objects;\ncreate policy \"fasal_media_public_read\" on storage.objects for select to public using (bucket_id = 'fasal-media');\ndrop policy if exists \"fasal_media_public_insert\" on storage.objects;\ncreate policy \"fasal_media_public_insert\" on storage.objects for insert to public with check (bucket_id = 'fasal-media');\ndrop policy if exists \"fasal_media_public_update\" on storage.objects;\ncreate policy \"fasal_media_public_update\" on storage.objects for update to public using (bucket_id = 'fasal-media') with check (bucket_id = 'fasal-media');";
+  try { await navigator.clipboard.writeText(sql); alert("Copied 200 MB Pro + TUS Resumable Bucket SQL! Run it once in Supabase -> SQL Editor."); } catch(e){}
 }
 
 async function saveAdminSupabaseMediaCfg(){
@@ -3202,6 +3271,7 @@ async function saveAdminSupabaseMediaCfg(){
     const res = await callGasApi(gasUrl, { action: "media_config_save", key: key, url: url, anonKey: anonKey, bucket: bucket }, 15000);
     if (res && res.ok) {
       if (msg) msg.textContent = res.cleared ? "Cleared Supabase config." : ("🟢 Saved globally! All devices now upload HD media to " + url);
+      syncEmbeddedMediaMonitorV65(true);
     } else {
       if (msg) msg.textContent = "⚠️ " + ((res && res.error) || "Could not save config.");
     }
@@ -3971,19 +4041,32 @@ async function deleteSingleSupabaseFile(filePath, sizeBytes) {
   }
   const { gasUrl, key } = getAdminGasCreds();
   const tempSec = (document.getElementById("sbAdmSecretInp")?.value || "").trim();
+  const sbUrl = (document.getElementById("admSbUrl")?.value || (activeSummary?.supabaseConfig?.url) || "").trim().replace(/\/+$/, "");
+  const bucket = (document.getElementById("admSbBucket")?.value || (activeSummary?.supabaseConfig?.bucket) || "fasal-media").trim();
   try {
-    const res = await callGasApi(gasUrl, {
-      action: "supabase_storage_prune",
+    let res = await callGasApi(gasUrl, {
+      action: "media_admin_delete",
       key: key,
-      paths: [filePath],
-      estimatedBytes: sizeBytes || 0,
-      tempSecretKey: tempSec
-    }, 16000);
+      sbUrl: sbUrl,
+      bucket: bucket,
+      paths: [filePath]
+    }, 16000).catch(() => null);
+    if (!res || !res.ok) {
+      res = await callGasApi(gasUrl, {
+        action: "supabase_storage_prune",
+        key: key,
+        paths: [filePath],
+        estimatedBytes: sizeBytes || 0,
+        tempSecretKey: tempSec
+      }, 16000);
+    }
     if (res && res.ok) {
-      if (msg) msg.textContent = `🟢 Deleted ${filePath} (${res.freedMb} MB freed).`;
+      const freedTxt = res.freedMb ? ` (${res.freedMb} MB freed)` : "";
+      if (msg) msg.textContent = `🟢 Deleted ${filePath}${freedTxt}.`;
       scanSupabaseStorageQuota(true);
+      syncEmbeddedMediaMonitorV65(true);
     } else if (msg) {
-      msg.textContent = "⚠️ " + ((res && res.error) || "Save your Server Prune Key first.");
+      msg.textContent = "⚠️ " + ((res && res.error) || "Check SUPABASE_SERVICE_KEY in Apps Script Properties.");
     }
   } catch (err) {
     if (msg) msg.textContent = "⚠️ " + (err.message || err);
@@ -4761,20 +4844,22 @@ function renderSponsorsAdminDesk() {
 const SENTINEL_GEMINI_KEY_LS = "fp_sentinel_gemini_key_v52";
 const COMPLETE_SUPABASE_SQL_V52 = `-- Run once in Supabase -> SQL Editor -> New Query (Storage + Messenger + Social Graph + Ops Sentinel):
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'fasal-media', 'fasal-media', true, 50331648,
-  array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','audio/webm','audio/mpeg','audio/mp4','audio/ogg','application/pdf']
-)
+values ('fasal-media', 'fasal-media', true, 209715200, null)
 on conflict (id) do update set
   public = true,
-  file_size_limit = 50331648,
-  allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','audio/webm','audio/mpeg','audio/mp4','audio/ogg','application/pdf'];
+  file_size_limit = 209715200,
+  allowed_mime_types = null;
 
 drop policy if exists "fasal_media_public_read" on storage.objects;
 create policy "fasal_media_public_read" on storage.objects for select to public using (bucket_id = 'fasal-media');
 
 drop policy if exists "fasal_media_public_insert" on storage.objects;
 create policy "fasal_media_public_insert" on storage.objects for insert to public
+  with check (bucket_id = 'fasal-media' and (storage.foldername(name))[1] in ('posts','reels','chat','avatars','_health'));
+
+drop policy if exists "fasal_media_public_update" on storage.objects;
+create policy "fasal_media_public_update" on storage.objects for update to public
+  using (bucket_id = 'fasal-media')
   with check (bucket_id = 'fasal-media' and (storage.foldername(name))[1] in ('posts','reels','chat','avatars','_health'));
 
 create table if not exists public.fp_direct_messages (
@@ -5907,5 +5992,6 @@ function onAdminDashboardSyncedV52(summaryData) {
   setTimeout(mountAdminV61Ui, 250);
 })();
 </script>
+<script defer src="./fp-admin-media-monitor.js?v=65.0"></script>
 </body>
 </html>
