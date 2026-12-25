@@ -1,0 +1,189 @@
+<!-- =====================================================================
+     FASAL PANNA ADMIN v72.3 — "@fasal.doctor" SEASONAL DISEASE COMPOSER CARD
+     Paste right before </body> in admin.html (on Netlify / admin.fasalpanna.in)
+     ===================================================================== -->
+<script>
+(function mountAdminFasalDoctorComposerCardV723() {
+  if (document.getElementById("fpAdminDoctorStudioCard")) return;
+  const GAS_RX = /https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{25,}\/exec/;
+
+  function resolveAdminGasEndpoint() {
+    const inputs = document.querySelectorAll("input");
+    for (let i = 0; i < inputs.length; i++) {
+      const m = String(inputs[i].value || "").match(GAS_RX);
+      if (m) return m[0];
+    }
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const v = localStorage.getItem(localStorage.key(i)) || "";
+        const m = v.match(GAS_RX);
+        if (m) return m[0];
+      }
+    } catch (e) {}
+    try {
+      const entries = performance.getEntriesByType?.("resource") || [];
+      for (let i = entries.length - 1; i >= 0; i--) {
+        const m = String(entries[i]?.name || "").match(GAS_RX);
+        if (m) return m[0];
+      }
+    } catch (e) {}
+    const mHtml = document.documentElement.innerHTML.match(GAS_RX);
+    return mHtml ? mHtml[0] : "";
+  }
+
+  function buildCard() {
+    if (document.getElementById("fpAdminDoctorStudioCard")) return;
+    const card = document.createElement("section");
+    card.id = "fpAdminDoctorStudioCard";
+    card.style.cssText = "margin:16px auto;max-width:1180px;background:#ffffff;border:1.5px solid #86efac;border-radius:18px;padding:16px 18px;box-shadow:0 8px 24px rgba(5,150,105,.08);font-family:Inter,system-ui,sans-serif;color:#0f172a";
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div>
+          <h3 style="margin:0;font-size:1.02rem;font-weight:900;color:#064e3b">🩺 @fasal.doctor — AI Seasonal Disease Advisory Publisher</h3>
+          <small style="color:#475569;font-size:.76rem">Generate, preview/edit &amp; publish regional IPM disease alerts directly to the Fasal Panna Community Feed</small>
+        </div>
+        <button type="button" id="fdAdmPingBtn" style="height:30px;padding:0 12px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;font-size:.73rem;font-weight:800;cursor:pointer">🔌 Test Gemini API Status</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:10px">
+        <div>
+          <label style="display:block;font-size:.7rem;font-weight:800;color:#475569;margin-bottom:4px">STATE / REGION BELT</label>
+          <select id="fdAdmRegion" style="width:100%;height:36px;border-radius:10px;border:1px solid #cbd5e1;padding:0 10px;font-size:.8rem">
+            <option value="Jaipur, RJ">Rajasthan (Jaipur / Dausa / Alwar)</option>
+            <option value="Indore, MP">Madhya Pradesh (Indore / Malwa)</option>
+            <option value="Lucknow, UP">Uttar Pradesh &amp; Bihar</option>
+            <option value="Hisar, HR">Haryana &amp; Delhi NCR</option>
+            <option value="Ludhiana, PB">Punjab (Ludhiana / Bathinda)</option>
+            <option value="Pune, MH">Maharashtra (Pune / Nashik / Vidarbha)</option>
+            <option value="Rajkot, GJ">Gujarat (Saurashtra / North GJ)</option>
+            <option value="Jagtial, TG">Telangana &amp; Andhra Pradesh</option>
+            <option value="Coimbatore, TN">Tamil Nadu</option>
+            <option value="Dharwad, KA">Karnataka</option>
+            <option value="Bardhaman, WB">West Bengal</option>
+            <option value="Mandi, HP">Himachal &amp; Hill Horticulture</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:.7rem;font-weight:800;color:#475569;margin-bottom:4px">POST LANGUAGE &amp; SCRIPT</label>
+          <select id="fdAdmLang" style="width:100%;height:36px;border-radius:10px;border:1px solid #cbd5e1;padding:0 10px;font-size:.8rem">
+            <option value="hi">हिन्दी (Hindi — Devanagari)</option>
+            <option value="en">English (Indian Agronomy)</option>
+            <option value="mr">मराठी (Marathi)</option>
+            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+            <option value="gu">ગુજરાતી (Gujarati)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="hi-Latn">Hinglish (Roman Hindi)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:.7rem;font-weight:800;color:#475569;margin-bottom:4px">CROP TAG</label>
+          <input id="fdAdmCrop" type="text" value="Mustard" placeholder="e.g. Mustard, Wheat, Onion, Gram" style="width:100%;height:36px;border-radius:10px;border:1px solid #cbd5e1;padding:0 10px;font-size:.8rem">
+        </div>
+      </div>
+      <div style="margin-bottom:10px">
+        <label style="display:block;font-size:.7rem;font-weight:800;color:#475569;margin-bottom:4px">DISEASE / PEST FOCUS PROMPT</label>
+        <input id="fdAdmFocus" type="text" value="Mustard Aphid (चेपा/माहू) & White Rust scouting signs, IPM yellow sticky traps & 15L/16L pump spray dose" style="width:100%;height:36px;border-radius:10px;border:1px solid #cbd5e1;padding:0 11px;font-size:.8rem">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <button type="button" id="fdAdmDraftBtn" style="height:36px;padding:0 15px;border-radius:10px;border:1px solid #059669;background:#ecfdf5;color:#065f46;font-size:.79rem;font-weight:850;cursor:pointer">✨ 1. Generate AI Draft</button>
+        <button type="button" id="fdAdmPubBtn" style="height:36px;padding:0 16px;border-radius:10px;border:none;background:#0b2218;color:#ffffff;font-size:.79rem;font-weight:850;cursor:pointer">🚀 2. Generate &amp; Publish Direct to Feed</button>
+        <span id="fdAdmStatus" style="font-size:.76rem;font-weight:750;color:#059669"></span>
+      </div>
+      <div id="fdAdmPreviewWrap" style="display:none;margin-top:8px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0">
+        <label style="display:block;font-size:.69rem;font-weight:800;color:#475569;margin-bottom:4px">PREVIEW / EDIT BEFORE PUBLISHING</label>
+        <textarea id="fdAdmDraftBox" rows="5" style="width:100%;border-radius:9px;border:1px solid #cbd5e1;padding:8px 10px;font-size:.8rem;line-height:1.45;font-family:inherit"></textarea>
+        <button type="button" id="fdAdmConfirmDraftBtn" style="margin-top:8px;height:34px;padding:0 15px;border-radius:9px;border:none;background:#059669;color:#ffffff;font-size:.78rem;font-weight:850;cursor:pointer">✓ Publish Edited Advisory Live</button>
+      </div>
+    `;
+
+    const anchor = document.querySelector("main, .container, .wrap, body");
+    if (anchor && anchor !== document.body) anchor.insertBefore(card, anchor.firstChild);
+    else document.body.insertBefore(card, document.body.firstChild);
+
+    let lastDraftPost = null;
+    const stEl = document.getElementById("fdAdmStatus");
+
+    async function callGas(body) {
+      const ep = resolveAdminGasEndpoint();
+      if (!ep) throw new Error("Connect your Apps Script Web App URL in the Admin endpoint box first");
+      const res = await fetch(ep, {
+        method: "POST",
+        redirect: "follow",
+        body: JSON.stringify(body)
+      });
+      return JSON.parse(await res.text());
+    }
+
+    document.getElementById("fdAdmPingBtn").addEventListener("click", async () => {
+      stEl.textContent = "Checking Apps Script & Gemini key...";
+      try {
+        const r = await callGas({ action: "ai_doctor_ping" });
+        stEl.textContent = r && r.ok ? ("✅ Connected (" + r.version + ") — FP_GEMINI_API_KEY active!") : ("⚠️ " + (r?.error || "Redeploy Apps Script as New version"));
+      } catch (e) {
+        stEl.textContent = "⚠️ " + e.message;
+      }
+    });
+
+    document.getElementById("fdAdmDraftBtn").addEventListener("click", async () => {
+      stEl.textContent = "Generating AI draft...";
+      try {
+        const r = await callGas({
+          action: "ai_generate_feed_post",
+          autoSave: false,
+          location: document.getElementById("fdAdmRegion").value,
+          postLang: document.getElementById("fdAdmLang").value,
+          viewerLang: document.getElementById("fdAdmLang").value,
+          crop: document.getElementById("fdAdmCrop").value.trim() || "All Crops",
+          focus: document.getElementById("fdAdmFocus").value.trim()
+        });
+        if (r && r.ok && r.post) {
+          lastDraftPost = r.post;
+          document.getElementById("fdAdmDraftBox").value = r.post.text;
+          document.getElementById("fdAdmPreviewWrap").style.display = "block";
+          stEl.textContent = "✓ Draft ready (" + (r.detectedLanguage || "") + ") — review below & publish!";
+        } else {
+          stEl.textContent = "⚠️ " + (r?.error || "Failed to generate draft");
+        }
+      } catch (e) {
+        stEl.textContent = "⚠️ Error: " + e.message;
+      }
+    });
+
+    document.getElementById("fdAdmConfirmDraftBtn").addEventListener("click", async () => {
+      if (!lastDraftPost) return;
+      lastDraftPost.text = document.getElementById("fdAdmDraftBox").value.trim();
+      stEl.textContent = "Publishing edited post to VS_Posts...";
+      try {
+        await callGas({ action: "vs_post_create", post: lastDraftPost, uid: lastDraftPost.uid, username: lastDraftPost.username, authorName: lastDraftPost.authorName });
+        stEl.textContent = "✅ Published live to fasalpanna.in Community Feed!";
+        document.getElementById("fdAdmPreviewWrap").style.display = "none";
+      } catch (e) {
+        stEl.textContent = "⚠️ Publish failed: " + e.message;
+      }
+    });
+
+    document.getElementById("fdAdmPubBtn").addEventListener("click", async () => {
+      stEl.textContent = "Generating & publishing live...";
+      try {
+        const r = await callGas({
+          action: "ai_generate_feed_post",
+          autoSave: true,
+          location: document.getElementById("fdAdmRegion").value,
+          postLang: document.getElementById("fdAdmLang").value,
+          viewerLang: document.getElementById("fdAdmLang").value,
+          crop: document.getElementById("fdAdmCrop").value.trim() || "All Crops",
+          focus: document.getElementById("fdAdmFocus").value.trim()
+        });
+        stEl.textContent = (r && r.ok) ? ("✅ Published live (" + (r.detectedLanguage || "") + ") as @fasal.doctor!") : ("⚠️ " + (r?.error || "Publish failed"));
+      } catch (e) {
+        stEl.textContent = "⚠️ Error: " + e.message;
+      }
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(buildCard, 250));
+  else setTimeout(buildCard, 250);
+})();
+</script>
