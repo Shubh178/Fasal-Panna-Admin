@@ -1413,9 +1413,9 @@
         <div>
           <label style="font-size:.68rem;font-weight:800;color:#064e3b;display:block;margin-bottom:3px">Plan Quota</label>
           <select class="f-inp" id="admSbTierSel" style="height:36px;padding:0 8px" onchange="onInlineSbTierChange(this.value)">
+            <option value="pro" selected>Pro • 100 GB (200MB file)</option>
             <option value="auto">Auto (RPC)</option>
             <option value="free">Free • 1 GB (50MB file)</option>
-            <option value="pro">Pro • 100 GB (200MB file)</option>
           </select>
         </div>
         <button class="btn pri" type="button" id="admSbSaveBtn" style="height:36px" onclick="saveAdminSupabaseMediaCfg()">☁️ Save Globally</button>
@@ -1426,7 +1426,7 @@
       <div id="sbQuotaMeterWrap" style="margin-top:12px;padding-top:12px;border-top:1px solid #bbf7d0">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
           <strong style="font-size:.82rem;color:#064e3b" id="sbQuotaHeadline">📦 Storage Meter: Tap "Quick Scan" or "Full 200MB Media Monitor" to inspect folders</strong>
-          <span class="pill apk" id="sbQuotaCapHint">Free Tier Quota: 1,024 MB (1 GB)</span>
+          <span class="pill apk" id="sbQuotaCapHint">🚀 Pro Plan Quota: 100 GB (1,02,400 MB)</span>
         </div>
         <div class="quota-track"><div class="quota-fill" id="sbQuotaBarFill" style="width:0%"></div></div>
         <div class="folder-grid" id="sbFolderCardsGrid"></div>
@@ -1436,7 +1436,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
             <div>
               <strong style="font-size:.8rem;color:#0f172a">🧹 1-Click Old Media Lifecycle Cleaner (Protects Globally Featured Posts)</strong>
-              <small style="display:block;font-size:.71rem;color:var(--mut)">Prunes old unpinned `chat/` or `reels/` files so your 1 GB bucket never fills up.</small>
+              <small style="display:block;font-size:.71rem;color:var(--mut)">Prunes old unpinned `chat/` or `reels/` files to keep your 100 GB Pro bucket lean.</small>
             </div>
             <span class="pill web" id="sbSecretVaultBadge">🔒 Server Prune Key: Checking...</span>
           </div>
@@ -1900,15 +1900,17 @@ function syncEmbeddedMediaMonitorV65(triggerRefresh){
     const bucket = String(document.getElementById("admSbBucket")?.value || sbCfg.bucket || "fasal-media").trim() || "fasal-media";
 
     if (key) sessionStorage.setItem("fp_admin_passkey", key);
+    const prevAdm = JSON.parse(localStorage.getItem("fp_admin_media_cfg_v65") || "{}") || {};
+    const resolvedTier = (prevAdm.explicitTier && prevAdm.planTier) ? prevAdm.planTier : "pro";
     if (sbUrl && anonKey) {
       localStorage.setItem("fp_supabase_cfg_v42", JSON.stringify({ url: sbUrl, anonKey: anonKey, bucket: bucket }));
-      const prevAdm = JSON.parse(localStorage.getItem("fp_admin_media_cfg_v65") || "{}") || {};
       localStorage.setItem("fp_admin_media_cfg_v65", JSON.stringify({
         sbUrl: sbUrl,
         anonKey: anonKey,
         bucket: bucket,
         gasUrl: gasUrl,
-        planTier: prevAdm.planTier || "auto"
+        planTier: resolvedTier,
+        explicitTier: Boolean(prevAdm.explicitTier)
       }));
     }
 
@@ -1919,6 +1921,7 @@ function syncEmbeddedMediaMonitorV65(triggerRefresh){
       if (sbUrl) st.sbUrl = sbUrl;
       if (anonKey) st.anonKey = anonKey;
       if (bucket) st.bucket = bucket;
+      st.planTier = resolvedTier;
       if (triggerRefresh && typeof window.FPAdminMediaMonitor.refresh === "function") {
         window.FPAdminMediaMonitor.refresh().then(updateTopMediaBadgesFromMonitor).catch(() => {});
       } else {
@@ -3863,27 +3866,36 @@ async function listSupabaseFolderBrowser(sbUrl, pubKey, bucket, folder) {
 }
 
 function resolveSelectedPlanQuotaMb(fileSizeLimitBytes, usedMb) {
-  let tier = "auto";
+  let tier = "pro";
+  let sbUrlNow = "";
   try {
     const sel = document.getElementById("admSbTierSel");
     const saved = JSON.parse(localStorage.getItem("fp_admin_media_cfg_v65") || "{}") || {};
-    tier = (sel && sel.value) || saved.planTier || "auto";
-    if (sel && saved.planTier && sel.value !== saved.planTier && !window._admTierSyncedOnce) {
-      sel.value = saved.planTier;
-      tier = saved.planTier;
+    sbUrlNow = String(document.getElementById("admSbUrl")?.value || saved.sbUrl || (activeSummary?.supabaseConfig?.url) || "");
+    const savedTier = (saved.explicitTier && saved.planTier) ? saved.planTier : "pro";
+    if (sel && !window._admTierSyncedOnce) {
+      sel.value = savedTier;
+      window._admTierSyncedOnce = true;
     }
-    window._admTierSyncedOnce = true;
+    tier = (sel && sel.value) || savedTier || "pro";
   } catch (e) {}
-  if (tier === "pro") return 102400; // 100 GB
-  if (tier === "free") return 1024;  // 1 GB
-  if (Number(fileSizeLimitBytes || 0) > 52428800 || Number(usedMb || 0) > 1024) return 102400;
+  if (tier === "pro") return 102400; // 100 GB Pro
+  if (tier === "free") return 1024;  // 1 GB Free
+  if (
+    Number(fileSizeLimitBytes || 0) > 52428800 ||
+    Number(usedMb || 0) > 1024 ||
+    /vtsbvpebwbacgrrybewz/i.test(sbUrlNow)
+  ) {
+    return 102400;
+  }
   return 1024;
 }
 
 function onInlineSbTierChange(newTier) {
   try {
     const prev = JSON.parse(localStorage.getItem("fp_admin_media_cfg_v65") || "{}") || {};
-    prev.planTier = newTier || "auto";
+    prev.planTier = newTier || "pro";
+    prev.explicitTier = true;
     localStorage.setItem("fp_admin_media_cfg_v65", JSON.stringify(prev));
     if (window.FPAdminMediaMonitor && window.FPAdminMediaMonitor.getState) {
       window.FPAdminMediaMonitor.getState().planTier = prev.planTier;
@@ -3971,7 +3983,7 @@ async function scanSupabaseStorageQuota(silent) {
 
   if (isDemo) {
     renderSupabaseQuotaResult({
-      usedMb: 142.6, quotaMb: 1024, pctUsed: 13.9, totalFiles: 186,
+      usedMb: 142.6, quotaMb: 102400, pctUsed: 0.14, totalFiles: 186,
       publicBaseUrl: "https://vtsbvpebwbacgrrybewz.supabase.co/storage/v1/object/public/fasal-media",
       breakdown: {
         reels: { files: 9, mb: 108.4 },
@@ -4008,24 +4020,45 @@ async function scanSupabaseStorageQuota(silent) {
     });
     let rpcLimitBytes = 0;
     try {
+      const isJwt = String(pubKey).startsWith("eyJ");
       const hdrs = { apikey: pubKey, "Content-Type": "application/json" };
-      if (String(pubKey).startsWith("eyJ")) hdrs.Authorization = "Bearer " + pubKey;
-      const rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/fp_get_media_storage_report`, {
+      if (isJwt) hdrs.Authorization = "Bearer " + pubKey;
+      let rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/fp_get_media_storage_report`, {
         method: "POST",
         headers: hdrs,
         body: JSON.stringify({ p_bucket: bucket })
       });
+      if (!rpcRes.ok && (rpcRes.status === 401 || rpcRes.status === 403)) {
+        const retryHdrs = { apikey: pubKey, "Content-Type": "application/json" };
+        if (!isJwt) retryHdrs.Authorization = "Bearer " + pubKey;
+        rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/fp_get_media_storage_report`, {
+          method: "POST",
+          headers: retryHdrs,
+          body: JSON.stringify({ p_bucket: bucket })
+        });
+      }
       if (rpcRes.ok) {
         const rj = await rpcRes.json();
         if (rj && rj.file_size_limit) rpcLimitBytes = Number(rj.file_size_limit) || 0;
       }
+      if (!rpcLimitBytes) {
+        const bktRes = await fetch(`${sbUrl}/storage/v1/bucket/${encodeURIComponent(bucket)}`, {
+          method: "GET",
+          headers: hdrs
+        });
+        if (bktRes.ok) {
+          const bj = await bktRes.json();
+          if (bj && bj.file_size_limit) rpcLimitBytes = Number(bj.file_size_limit) || 0;
+        }
+      }
     } catch (eRpc) {}
 
+    allFiles.sort((a, b) => b.sizeBytes - a.sizeBytes);
     const usedMbCalc = Number((totalBytes / 1048576).toFixed(2));
     const effQuotaMb = resolveSelectedPlanQuotaMb(rpcLimitBytes, usedMbCalc);
     const scanObj = {
       bucket: bucket,
-      fileSizeLimitBytes: rpcLimitBytes,
+      fileSizeLimitBytes: rpcLimitBytes || (effQuotaMb > 2048 ? 209715200 : 0),
       publicBaseUrl: `${sbUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}`,
       totalFiles: allFiles.length,
       totalBytes: totalBytes,
@@ -4036,7 +4069,6 @@ async function scanSupabaseStorageQuota(silent) {
       topFiles: allFiles.slice(0, 25)
     };
     sentinelState.storageScan = scanObj;
-    allFiles.sort((a, b) => b.sizeBytes - a.sizeBytes);
     renderSupabaseQuotaResult(scanObj);
   } catch (browserErr) {
     const { gasUrl, key } = getAdminGasCreds();
@@ -5180,7 +5212,7 @@ function connectAdminSentinelWs() {
 function broadcastRemoteClientCommand(cmdName, silent) {
   if (!sentinelState.ws || sentinelState.ws.readyState !== 1 || !sentinelState.wsJoined) {
     connectAdminSentinelWs();
-    if (!silent) appendSentinelChat("bot", "⚠️ Realtime WebSocket is connecting — make sure Supabase URL & Public Key are saved in Community & 1GB Cloud.");
+    if (!silent) appendSentinelChat("bot", "⚠️ Realtime WebSocket is connecting — make sure Supabase URL & Public Key are saved in Community & 100GB Cloud.");
     return;
   }
   if (cmdName === "ping_clients") {
@@ -5804,7 +5836,7 @@ function onAdminDashboardSyncedV52(summaryData) {
   syncGeminiModeLabel();
   const log = document.getElementById("agtChatLog");
   if (log && !log.children.length) {
-    appendSentinelChat("bot", "👋 **Namaste Shubham! Sentinel v61.0 is online.** I monitor fasalpanna.in's 8 stack probes, live connected farmer WebSockets, JS/API anomalies, 1GB Supabase media quota, and Google Sheets caches in real time. Tap any chip below or ask a question!");
+    appendSentinelChat("bot", "👋 **Namaste Shubham! Sentinel v61.0 is online.** I monitor fasalpanna.in's 8 stack probes, live connected farmer WebSockets, JS/API anomalies, 100GB Pro Supabase media quota, and Google Sheets caches in real time. Tap any chip below or ask a question!");
   }
   runFullSentinelAudit(false);
   toggleSentinelAutopilotLoop();
@@ -6001,7 +6033,7 @@ function onAdminDashboardSyncedV52(summaryData) {
     if (!tEn) { msg.textContent = "⚠️ Enter an Alert Headline below first (or tap a Frost/Mandi preset)."; return; }
 
     const cfg = getAdminSbCfg();
-    if (!cfg) { msg.textContent = "⚠️ Save Supabase URL & Public Key in Community & 1GB Cloud first."; return; }
+    if (!cfg) { msg.textContent = "⚠️ Save Supabase URL & Public Key in Community & 100GB Cloud first."; return; }
 
     /* Join & broadcast directly over fp_community_social_v50 so all open/background farmer phones buzz! */
     const wsUrl = `${cfg.url.replace(/^http/i, "ws")}/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.anonKey)}&vsn=1.0.0`;
